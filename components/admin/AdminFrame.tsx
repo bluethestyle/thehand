@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
 import s from "./admin-v2.module.css";
 
@@ -72,15 +72,74 @@ export function AdminFrame({
   );
 }
 
-/** 토스트 훅 (v2) */
+/** 토스트 훅 (v2)
+ * show("저장됨") · show("저장 실패", { tone: "error" })
+ * show("품절로 바꿈", { action: { label: "되돌리기", onClick: undo } })
+ * flash("저장됨") 은 다음 화면으로 넘어간 뒤에 보여 줄 메시지(sessionStorage 경유).
+ */
+type ToastTone = "ok" | "error";
+type ToastAction = { label: string; onClick: () => void };
+type ToastState = { msg: string; tone: ToastTone; action?: ToastAction } | null;
+const FLASH_KEY = "thehand.admin.flash";
+
 export function useToast() {
-  const [msg, setMsg] = useState<string | null>(null);
-  const show = (m: string) => {
-    setMsg(m);
-    window.setTimeout(() => setMsg(null), 1800);
-  };
-  const node = msg ? <div className={s.toast}>{msg}</div> : null;
-  return { show, node };
+  const [t, setT] = useState<ToastState>(null);
+  const timer = useRef<number | null>(null);
+
+  const show = useCallback(
+    (msg: string, opts?: { tone?: ToastTone; action?: ToastAction }) => {
+      if (timer.current) window.clearTimeout(timer.current);
+      setT({ msg, tone: opts?.tone ?? "ok", action: opts?.action });
+      const ms = opts?.action ? 5000 : opts?.tone === "error" ? 3200 : 1800;
+      timer.current = window.setTimeout(() => setT(null), ms);
+    },
+    [],
+  );
+
+  const flash = useCallback((msg: string) => {
+    try {
+      window.sessionStorage.setItem(FLASH_KEY, msg);
+    } catch {
+      /* 저장 못 하면 생략 */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const m = window.sessionStorage.getItem(FLASH_KEY);
+      if (m) {
+        window.sessionStorage.removeItem(FLASH_KEY);
+        show(m);
+      }
+    } catch {
+      /* noop */
+    }
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, [show]);
+
+  const node = t ? (
+    <div
+      className={`${s.toast} ${t.tone === "error" ? s.toastError : ""}`}
+      role={t.tone === "error" ? "alert" : "status"}
+    >
+      <span>{t.msg}</span>
+      {t.action && (
+        <button
+          type="button"
+          className={s.toastAction}
+          onClick={() => {
+            t.action?.onClick();
+            setT(null);
+          }}
+        >
+          {t.action.label}
+        </button>
+      )}
+    </div>
+  ) : null;
+  return { show, flash, node };
 }
 
 /** 토글 스위치 (v2) */
