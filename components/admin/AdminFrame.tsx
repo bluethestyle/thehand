@@ -36,7 +36,8 @@ export function AdminFrame({
 }) {
   const router = useRouter();
   const contextLogo = useAdminLogoUrl();
-  const logo = logoUrl ?? contextLogo;
+  // null 을 넘기면(기본 로고로 되돌림) 레이아웃 값으로 돌아가지 않고 기본 마크를 보여 준다
+  const logo = logoUrl !== undefined ? logoUrl : contextLogo;
 
   /** 저장 안 한 변경 확인을 거쳐 이동 */
   function leave(go: () => void) {

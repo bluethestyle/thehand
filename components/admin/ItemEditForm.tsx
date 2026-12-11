@@ -259,6 +259,17 @@ export function ItemEditForm({
       ];
 
   function confirmLeave(): boolean {
+    if (isNew) {
+      // 아직 저장하지 않은 새 메뉴는 나갈 때 지워서 빈 메뉴가 쌓이지 않게 한다
+      if (!window.confirm("새 메뉴를 저장하지 않고 나갈까요? 만들던 메뉴는 지워져요.")) return false;
+      void fetch("/api/admin/items", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: item.id }),
+        keepalive: true,
+      }).catch(() => undefined);
+      return true;
+    }
     return !dirty || window.confirm("저장하지 않은 변경 내용이 있어요. 저장하지 않고 나갈까요?");
   }
 
