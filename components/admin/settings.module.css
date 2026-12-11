@@ -1,0 +1,261 @@
+/* 설정 화면(목록 · 로고 · 글자 크기 · 비밀번호). 색은 globals.css 토큰만 쓴다. */
+
+/* 설정 목록 */
+.list {
+  background: var(--c-card);
+  border: 1px solid var(--c-border-2);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 12px 16px 12px 20px;
+  color: var(--c-text);
+  text-decoration: none;
+  transition: background var(--t-tap);
+}
+.row + .row {
+  border-top: 1px solid var(--c-border);
+}
+.row:active,
+.row:hover {
+  background: var(--c-sand-2);
+}
+.rowText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rowTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.rowSub {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--c-muted-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rowChevron {
+  flex: none;
+  color: var(--c-faint);
+}
+
+/* 하위 화면 상단 "설정으로" 링크 */
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: -6px 0 4px -8px;
+  padding: 0 10px 0 4px;
+  border-radius: 10px;
+  color: var(--c-label);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.backLink:active {
+  background: var(--c-card);
+}
+
+/* 공통 폼 */
+.narrow {
+  max-width: 480px;
+}
+.fieldStack {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-label);
+}
+.hint {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--c-muted-4);
+}
+.error {
+  margin: -6px 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-error);
+}
+
+/* 로고 */
+.logoBox {
+  width: 128px;
+  height: 128px;
+  margin: 4px auto 12px;
+  border-radius: 22px;
+  border: 1px solid var(--c-border);
+  background: var(--c-card);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logoBoxDefault {
+  background: var(--c-dark);
+}
+.logoBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.logoState {
+  text-align: center;
+  font-size: 14px;
+  color: var(--c-muted-4);
+  margin-bottom: 18px;
+}
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+/* 글자 크기 */
+.sliderBlock + .sliderBlock {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-border);
+}
+.sliderTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.sliderLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+}
+.sliderValue {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--c-grade);
+  font-variant-numeric: tabular-nums;
+}
+.range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-sand);
+  border: 1px solid var(--c-border);
+}
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-sand);
+  border: 1px solid var(--c-border);
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  border-radius: 50%;
+  background: var(--c-card);
+  border: 3px solid var(--c-grade);
+}
+.range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-card);
+  border: 3px solid var(--c-grade);
+}
+.rangeEnds {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--c-muted-4);
+}
+
+.previewTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 4px 0 10px;
+}
+.preview {
+  background: var(--c-page);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 4px 16px;
+}
+.previewRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+}
+.previewRow + .previewRow {
+  border-top: 1px solid var(--c-border);
+}
+.previewText {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.previewName {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--c-text);
+  line-height: 1.3;
+}
+.previewDesc {
+  display: block;
+  margin-top: 4px;
+  color: var(--c-label);
+  line-height: 1.45;
+}
+.previewPrice {
+  flex: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+}
+.previewEmpty {
+  padding: 16px 0;
+  font-size: 14px;
+  color: var(--c-muted-4);
+}
+.saveBar {
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .row {
+    padding: 12px 10px 12px 16px;
+  }
+  .narrow {
+    max-width: none;
+  }
+}

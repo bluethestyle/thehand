@@ -1,9 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AdminShell, useToast } from "./AdminShell";
+import { AdminFrame, useToast } from "./AdminFrame";
+import { ChevronLeftIcon, UndoIcon, UploadIcon } from "./icons";
 import { LogoMark } from "@/components/brand/Logo";
-import s from "./admin.module.css";
+import f from "./admin-v2.module.css";
+import st from "./settings.module.css";
 
 export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | null }) {
   const router = useRouter();
@@ -13,16 +16,22 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function saveBranding(url: string | null) {
-    const res = await fetch("/api/admin/branding", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ logoUrl: url }),
-    });
-    if (!res.ok) {
-      show((await res.json()).error ?? "오류");
+    try {
+      const res = await fetch("/api/admin/branding", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ logoUrl: url }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        show(data.error ?? "로고를 저장하지 못했습니다.", { tone: "error" });
+        return false;
+      }
+      return true;
+    } catch {
+      show("연결이 끊겨 로고를 저장하지 못했어요.", { tone: "error" });
       return false;
     }
-    return true;
   }
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -34,16 +43,18 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
       fd.append("file", file);
       fd.append("folder", "logo");
       const up = await fetch("/api/admin/upload", { method: "POST", body: fd });
-      const data = await up.json();
-      if (!up.ok) {
-        show(data.error ?? "업로드 실패");
+      const data = (await up.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!up.ok || !data.url) {
+        show(data.error ?? "이미지를 올리지 못했습니다.", { tone: "error" });
         return;
       }
       if (await saveBranding(data.url)) {
         setLogoUrl(data.url);
-        show("로고가 변경되었습니다");
+        show("로고를 바꿨어요");
         router.refresh();
       }
+    } catch {
+      show("연결이 끊겨 이미지를 올리지 못했어요.", { tone: "error" });
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -52,77 +63,73 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
 
   async function reset() {
     setBusy(true);
-    if (await saveBranding(null)) {
-      setLogoUrl(null);
-      show("기본 로고로 복원");
-      router.refresh();
+    try {
+      if (await saveBranding(null)) {
+        setLogoUrl(null);
+        show("기본 로고로 되돌렸어요");
+        router.refresh();
+      }
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   return (
-    <AdminShell
-      title="로고 · 브랜딩"
-      banner={{
-        main: "손님 화면 상단·표지의 로고를 교체합니다",
-        sub: "권장: 정사각 PNG(투명 배경) · 5MB 이하 · 변경 즉시 모든 태블릿 반영",
-      }}
-    >
-      <div className={s.formCard} style={{ textAlign: "center" }}>
-        <div
-          style={{
-            width: 120,
-            height: 120,
-            margin: "8px auto 18px",
-            borderRadius: 20,
-            display: "grid",
-            placeItems: "center",
-            background: logoUrl ? "#fff" : "var(--c-dark)",
-            border: "1px solid var(--c-border)",
-            overflow: "hidden",
-          }}
-        >
+    <AdminFrame tab="settings" logoUrl={logoUrl}>
+      <Link href="/admin/settings" className={st.backLink}>
+        <ChevronLeftIcon size={20} />
+        <span>설정</span>
+      </Link>
+      <div className={f.pageHead}>
+        <div>
+          <div className={f.pageTitle}>로고</div>
+          <div className={f.pageSub}>
+            손님 화면 상단과 표지에 나오는 로고입니다. 바꾸면 모든 태블릿에 바로 반영됩니다.
+          </div>
+        </div>
+      </div>
+
+      <div className={`${f.card} ${st.narrow}`}>
+        <div className={`${st.logoBox} ${logoUrl ? "" : st.logoBoxDefault}`}>
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={logoUrl}
-              alt="현재 로고"
-              style={{ width: "100%", height: "100%", objectFit: "contain" }}
-            />
+            <img src={logoUrl} alt="현재 로고" />
           ) : (
-            <LogoMark size={118} />
+            <LogoMark size={126} title="기본 로고" />
           )}
         </div>
-        <p style={{ fontSize: 12.5, color: "var(--c-muted)", margin: "0 0 18px" }}>
-          {logoUrl ? "업로드된 로고 사용 중" : "기본 로고 사용 중"}
-        </p>
+        <div className={st.logoState}>
+          {logoUrl ? "올린 로고를 쓰는 중" : "기본 로고를 쓰는 중"}
+        </div>
 
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={onPick}
-        />
-        <button
-          className={s.saveBtn}
-          disabled={busy}
-          onClick={() => fileRef.current?.click()}
-        >
-          {busy ? "업로드 중…" : "이미지 선택해 로고 교체"}
-        </button>
-        {logoUrl && (
+        <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPick} />
+        <div className={st.actions}>
           <button
-            className={s.restoreBtn}
-            style={{ marginTop: 12, width: "100%", height: 44 }}
+            type="button"
+            className={`${f.btn} ${f.btnPrimary} ${f.btnBlock}`}
             disabled={busy}
-            onClick={reset}
+            onClick={() => fileRef.current?.click()}
           >
-            기본 로고로 복원
+            <UploadIcon size={18} />
+            <span>{busy ? "처리 중…" : "이미지 골라 바꾸기"}</span>
           </button>
-        )}
+          {logoUrl && (
+            <button
+              type="button"
+              className={`${f.btn} ${f.btnBlock}`}
+              disabled={busy}
+              onClick={reset}
+            >
+              <UndoIcon size={18} />
+              <span>기본 로고로 되돌리기</span>
+            </button>
+          )}
+        </div>
+        <div className={f.footNote}>
+          정사각형 PNG(투명 배경)를 권장합니다. 8MB 이하 이미지만 올릴 수 있습니다.
+        </div>
       </div>
       {node}
-    </AdminShell>
+    </AdminFrame>
   );
 }
