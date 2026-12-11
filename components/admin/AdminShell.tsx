@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import s from "./admin.module.css";
 
 export function AdminShell({
@@ -28,7 +29,7 @@ export function AdminShell({
   return (
     <div className={s.root}>
       <header className={s.topbar}>
-        <div className={s.logoMark}>手</div>
+        <LogoMark size={28} />
         <div className={s.titleBlock}>
           <span className={s.mode}>관리자 모드</span>
           <span className={s.title}>{title}</span>

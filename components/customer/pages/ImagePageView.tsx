@@ -14,7 +14,6 @@ export function ImagePageView({ page }: { page: MenuPage }) {
         ) : (
           <div className={s.imageDrop}>
             <ImagePlaceholderIcon size={84} />
-            <span>{page.title} 이미지</span>
           </div>
         )}
         <div className={s.stickerLayer}>

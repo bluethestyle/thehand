@@ -2,6 +2,7 @@ import type { CategoryBand, MenuItem, RenderedPage } from "@/lib/types";
 import { groupByBand } from "@/lib/menu";
 import { formatPrice } from "@/lib/format";
 import { ClassicHeader } from "./ClassicHeader";
+import { BottleIcon } from "../icons";
 import s from "./nihonshu.module.css";
 
 function specLine(it: MenuItem): string {
@@ -33,7 +34,7 @@ function SakeRow({ item }: { item: MenuItem }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.imageUrl} alt={item.name} />
         ) : (
-          "보틀"
+          <BottleIcon size={44} />
         )}
       </div>
 

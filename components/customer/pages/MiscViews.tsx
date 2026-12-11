@@ -1,4 +1,5 @@
 import type { MenuPage } from "@/lib/types";
+import { LogoMark } from "@/components/brand/Logo";
 import s from "../customer.module.css";
 
 export function CoverView({
@@ -14,12 +15,12 @@ export function CoverView({
         // eslint-disable-next-line @next/next/no-img-element
         <img className={s.coverLogoImg} src={logoUrl} alt="THE HAND" />
       ) : (
-        <div className={s.coverMark}>手</div>
+        <LogoMark size={96} className={s.coverMark} />
       )}
       <div className={s.coverBrand}>THE HAND</div>
       <div className={s.coverRule} />
       <div className={s.coverSub}>{page.subtitle ?? "사케 바 · 디지털 메뉴판"}</div>
-      <div className={s.coverHint}>화면을 넘기거나 탭해서 메뉴 보기 →</div>
+      <div className={s.coverHint}>탭해서 메뉴 보기 →</div>
     </div>
   );
 }

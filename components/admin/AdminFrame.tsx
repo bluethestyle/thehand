@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import s from "./admin-v2.module.css";
 
 export type AdminTab = "menu" | "pages" | "origins" | "notices" | "settings";
@@ -34,14 +35,14 @@ export function AdminFrame({
   return (
     <div className={s.root}>
       <header className={s.topbar}>
-        <div className={s.logoMark}>
-          {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
+        {logoUrl ? (
+          <div className={s.logoMark}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logoUrl} alt="" />
-          ) : (
-            "手"
-          )}
-        </div>
+          </div>
+        ) : (
+          <LogoMark size={26} title="" />
+        )}
         <span className={s.brand}>더핸드 관리</span>
         <div className={s.topRight}>
           <button onClick={() => router.push("/admin/password")}>비밀번호 변경</button>

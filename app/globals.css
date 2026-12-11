@@ -23,9 +23,14 @@
   --c-muted-3: #7a7163;
   --c-label: #5c564e;
   --c-faint: #b5ab99;
+  --c-muted-4: #8a7f6e; /* 보조 글자(단위·한글 병기) */
+  --c-on-dark: #f3ede2; /* 어두운 면 위 글자 */
+  --c-on-dark-muted: #b8ae9c;
+  --c-rule: #e0d9cc; /* 등급 구분선 */
 
   /* ── 액센트 / 상태 ── */
   --c-accent: #f39c12; /* amber */
+  --c-brand: #e2a04f; /* 로고 포인트 색 (든든한 호박색) */
   --c-gold-a: #f0c97a;
   --c-gold-b: #c0792a;
   --c-gold-text: #c9a24b;
