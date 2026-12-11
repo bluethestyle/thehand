@@ -569,6 +569,7 @@
 
 /* 섹션 바로가기 (점 표시 대체) */
 .sectionNav {
+  position: relative; /* 탭 offsetLeft 기준 */
   flex: 1 1 auto;
   min-width: 0;
   height: 100%;

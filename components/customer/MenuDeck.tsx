@@ -126,7 +126,11 @@ export function MenuDeck({
 
   // ── 포인터 스와이프 ──
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button, input, a, nav")) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("button, input, a")) return;
+    // 하단 섹션 바가 가로로 넘칠 때만 그 안의 끌기를 스크롤에 양보
+    const sectionNav = target.closest("nav");
+    if (sectionNav && sectionNav.scrollWidth > sectionNav.clientWidth + 1) return;
     drag.current = { startX: e.clientX, startY: e.clientY, axis: null };
     setDragging(true);
     try {

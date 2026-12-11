@@ -90,7 +90,7 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           ) : (
-            <LogoMark size={120} />
+            <LogoMark size={118} />
           )}
         </div>
         <p style={{ fontSize: 12.5, color: "var(--c-muted)", margin: "0 0 18px" }}>
