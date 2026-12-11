@@ -147,20 +147,37 @@ export async function POST(req: Request) {
   return ok({ id });
 }
 
-/** 페이지 삭제 (고정 페이지 제외) */
+/**
+ * 페이지 삭제 — 사장님이 추가하는 이미지·이벤트 페이지만.
+ * 표지·원산지 표기(고정), 메뉴(카테고리)·지도 페이지는 삭제 불가.
+ * 스티커는 FK on delete cascade 로 함께 지워짐. 삭제 후 순서를 1..N 으로 다시 매김.
+ */
 export async function DELETE(req: Request) {
   const g = await guard();
   if (g) return g;
   const { id } = (await req.json().catch(() => ({}))) as { id?: string };
   if (!id) return fail("id가 필요합니다.");
   const sb = adminClient();
-  const { data: page } = await sb
+  const { data: page, error: selErr } = await sb
     .from("thehand_pages")
-    .select("is_fixed")
+    .select("type, is_fixed")
     .eq("id", id)
     .maybeSingle();
-  if (page?.is_fixed) return fail("고정 페이지는 삭제할 수 없습니다.", 409);
+  if (selErr) return fail(selErr.message, 500);
+  if (!page) return fail("페이지를 찾을 수 없습니다.", 404);
+  if (page.is_fixed) return fail("고정 페이지는 삭제할 수 없습니다.", 409);
+  if (page.type !== "image" && page.type !== "event")
+    return fail("이미지·이벤트 페이지만 삭제할 수 있습니다.", 409);
+
   const { error } = await sb.from("thehand_pages").delete().eq("id", id);
   if (error) return fail(error.message, 500);
+
+  // 순서 재정규화는 실패해도 삭제 자체는 끝났으므로 성공으로 응답(정렬은 sort_order 기준이라 빈 번호가 있어도 무방)
+  try {
+    const rest = await fetchOrdered(sb);
+    await normalize(sb, rest);
+  } catch (e) {
+    console.error("[pages DELETE] 순서 재정규화 실패:", e);
+  }
   return ok();
 }

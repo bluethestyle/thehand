@@ -1,78 +1,123 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
-import { AdminShell, useToast } from "./AdminShell";
-import s from "./admin.module.css";
+import { AdminFrame, useToast } from "./AdminFrame";
+import { ChevronLeftIcon } from "./icons";
+import f from "./admin-v2.module.css";
+import st from "./settings.module.css";
 
 export function PasswordChange() {
   const { show, node } = useToast();
   const [cur, setCur] = useState("");
   const [next, setNext] = useState("");
   const [conf, setConf] = useState("");
-  const [msg, setMsg] = useState<{ text: string; ok: boolean }>({ text: "", ok: false });
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    setMsg({ text: "", ok: false });
-    if (next.length < 4) return setMsg({ text: "새 비밀번호는 4자 이상이어야 합니다.", ok: false });
-    if (next !== conf) return setMsg({ text: "새 비밀번호가 일치하지 않습니다.", ok: false });
+    if (busy) return;
+    setError("");
+    if (next.length < 4) return setError("새 비밀번호는 4자 이상이어야 합니다.");
+    if (next !== conf) return setError("새 비밀번호와 확인 칸이 서로 다릅니다.");
     setBusy(true);
-    const res = await fetch("/api/admin/password", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ current: cur, next }),
-    });
-    setBusy(false);
-    const data = await res.json();
-    if (!res.ok) return setMsg({ text: data.error ?? "오류", ok: false });
-    setCur("");
-    setNext("");
-    setConf("");
-    setMsg({ text: "비밀번호가 변경되었습니다.", ok: true });
-    show("변경 완료");
+    try {
+      const res = await fetch("/api/admin/password", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current: cur, next }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        show(data.error ?? "비밀번호를 바꾸지 못했습니다.", { tone: "error" });
+        return;
+      }
+      setCur("");
+      setNext("");
+      setConf("");
+      show("비밀번호를 바꿨어요");
+    } catch {
+      show("연결이 끊겨 비밀번호를 바꾸지 못했어요.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <AdminShell title="비밀번호 변경">
-      <div className={s.formCard}>
-        <label className={s.formField}>
-          <span>현재 비밀번호</span>
-          <input
-            className={s.formInput}
-            type="password"
-            value={cur}
-            onChange={(e) => setCur(e.target.value)}
-          />
-        </label>
-        <label className={s.formField}>
-          <span>새 비밀번호 (4자 이상)</span>
-          <input
-            className={s.formInput}
-            type="password"
-            value={next}
-            onChange={(e) => setNext(e.target.value)}
-          />
-        </label>
-        <label className={s.formField}>
-          <span>새 비밀번호 확인</span>
-          <input
-            className={s.formInput}
-            type="password"
-            value={conf}
-            onChange={(e) => setConf(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()}
-          />
-        </label>
-        <div
-          className={s.formMsg}
-          style={{ color: msg.ok ? "var(--c-success)" : "var(--c-error)" }}
-        >
-          {msg.text}
+    <AdminFrame tab="settings">
+      <Link href="/admin/settings" className={st.backLink}>
+        <ChevronLeftIcon size={20} />
+        <span>설정</span>
+      </Link>
+      <div className={f.pageHead}>
+        <div>
+          <div className={f.pageTitle}>비밀번호</div>
+          <div className={f.pageSub}>관리자 화면에 들어갈 때 쓰는 비밀번호를 바꿉니다.</div>
         </div>
-        <button className={s.saveBtn} onClick={submit} disabled={busy}>
-          비밀번호 변경
-        </button>
       </div>
+
+      <form
+        className={`${f.card} ${st.narrow}`}
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <div className={st.fieldStack}>
+          <div>
+            <label className={st.label} htmlFor="pw-current">
+              현재 비밀번호
+            </label>
+            <input
+              id="pw-current"
+              className={f.input}
+              type="password"
+              autoComplete="current-password"
+              value={cur}
+              onChange={(e) => setCur(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className={st.label} htmlFor="pw-next">
+              새 비밀번호
+            </label>
+            <input
+              id="pw-next"
+              className={f.input}
+              type="password"
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
+            <div className={st.hint}>4자 이상</div>
+          </div>
+          <div>
+            <label className={st.label} htmlFor="pw-confirm">
+              새 비밀번호 확인
+            </label>
+            <input
+              id="pw-confirm"
+              className={f.input}
+              type="password"
+              autoComplete="new-password"
+              value={conf}
+              onChange={(e) => setConf(e.target.value)}
+            />
+          </div>
+        </div>
+        {error && (
+          <div className={st.error} role="alert">
+            {error}
+          </div>
+        )}
+        <button
+          type="submit"
+          className={`${f.btn} ${f.btnPrimary} ${f.btnBlock}`}
+          disabled={busy}
+        >
+          {busy ? "바꾸는 중…" : "비밀번호 바꾸기"}
+        </button>
+      </form>
       {node}
-    </AdminShell>
+    </AdminFrame>
   );
 }

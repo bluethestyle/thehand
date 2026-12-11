@@ -1,11 +1,25 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { DensitySettings, MenuItem } from "@/lib/types";
-import { fontScale, splitCount } from "@/lib/menu";
+import { fontScale } from "@/lib/menu";
 import { formatPrice } from "@/lib/format";
-import { AdminShell, useToast } from "./AdminShell";
-import s from "./admin.module.css";
+import { AdminFrame, useToast } from "./AdminFrame";
+import { ChevronLeftIcon } from "./icons";
+import f from "./admin-v2.module.css";
+import st from "./settings.module.css";
+
+/*
+ * 저장 값은 그대로 itemsPerPage(2~10)·fontScaleOffset(-2~+2).
+ * 손님 화면은 이 값으로 메뉴 목록의 글자 배율(fontScale)만 정한다(페이지 분할 없음).
+ * itemsPerPage 2~4는 배율이 같으므로(상한 1.35) 슬라이더는 4~10만 쓰고, 오른쪽일수록 크게 보이도록 뒤집는다.
+ */
+const SIZE_MIN_ITEMS = 4;
+const SIZE_MAX_ITEMS = 10;
+const PREVIEW_COUNT = 3;
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 
 export function DensityControl({
   initial,
@@ -18,64 +32,89 @@ export function DensityControl({
   const { show, node } = useToast();
   const [n, setN] = useState(initial.itemsPerPage);
   const [off, setOff] = useState(initial.fontScaleOffset);
+  const [saved, setSaved] = useState<DensitySettings>(initial);
   const [busy, setBusy] = useState(false);
 
+  const baseScale = fontScale(n, 0);
   const scale = fontScale(n, off);
-  const total = items.length;
-  const pages = splitCount(total, n);
-  const previewItems = items.slice(0, Math.min(n, total));
-  const dirty = n !== initial.itemsPerPage || off !== initial.fontScaleOffset;
+  const sizeStep = SIZE_MAX_ITEMS - Math.min(SIZE_MAX_ITEMS, Math.max(SIZE_MIN_ITEMS, n));
+  const previewItems = items.slice(0, PREVIEW_COUNT);
+  const dirty = n !== saved.itemsPerPage || off !== saved.fontScaleOffset;
 
   async function save() {
     setBusy(true);
-    const res = await fetch("/api/admin/density", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ itemsPerPage: n, fontScaleOffset: off }),
-    });
-    setBusy(false);
-    if (!res.ok) return show((await res.json()).error ?? "오류");
-    show("저장되었습니다");
-    router.refresh();
+    try {
+      const res = await fetch("/api/admin/density", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ itemsPerPage: n, fontScaleOffset: off }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        show(data.error ?? "글자 크기를 저장하지 못했습니다.", { tone: "error" });
+        return;
+      }
+      setSaved({ itemsPerPage: n, fontScaleOffset: off });
+      show("글자 크기를 저장했어요");
+      router.refresh();
+    } catch {
+      show("연결이 끊겨 저장하지 못했어요.", { tone: "error" });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <AdminShell
-      title="표시 밀도 · 글자 크기"
-      banner={{
-        main: "니혼슈 — 한 페이지에 몇 종을 담을지 정하세요",
-        sub: "항목이 많을수록 글자가 자동으로 작아집니다",
-      }}
-    >
-      <div className={s.controlCard}>
-        <div className={s.sliderRow}>
-          <div className={s.sliderTop}>
-            <span className={s.sliderLabel}>페이지당 항목 수</span>
-            <span className={s.sliderValue}>{n} 종</span>
+    <AdminFrame tab="settings">
+      <Link href="/admin/settings" className={st.backLink}>
+        <ChevronLeftIcon size={20} />
+        <span>설정</span>
+      </Link>
+      <div className={f.pageHead}>
+        <div>
+          <div className={f.pageTitle}>글자 크기</div>
+          <div className={f.pageSub}>
+            손님 화면 메뉴 목록에서 술 이름과 설명 글자의 크기를 정합니다.
+          </div>
+        </div>
+      </div>
+
+      <div className={f.card}>
+        <div className={st.sliderBlock}>
+          <div className={st.sliderTop}>
+            <label className={st.sliderLabel} htmlFor="density-size">
+              기본 크기
+            </label>
+            <span className={st.sliderValue}>{pct(baseScale)}</span>
           </div>
           <input
-            className={s.range}
+            id="density-size"
+            className={st.range}
             type="range"
-            min={2}
-            max={10}
+            min={0}
+            max={SIZE_MAX_ITEMS - SIZE_MIN_ITEMS}
             step={1}
-            value={n}
-            onChange={(e) => setN(Number(e.target.value))}
+            value={sizeStep}
+            onChange={(e) => setN(SIZE_MAX_ITEMS - Number(e.target.value))}
           />
-          <div className={s.sliderCaption}>
-            2 ~ 10종 · 현재 {total}종 → {pages}페이지로 자동 분할
+          <div className={st.rangeEnds}>
+            <span>작게</span>
+            <span>크게</span>
           </div>
         </div>
 
-        <div className={s.sliderRow}>
-          <div className={s.sliderTop}>
-            <span className={s.sliderLabel}>글자 크기 미세조정</span>
-            <span className={s.sliderValue}>
-              자동 {off > 0 ? `+${off}` : off === 0 ? "" : off}
+        <div className={st.sliderBlock}>
+          <div className={st.sliderTop}>
+            <label className={st.sliderLabel} htmlFor="density-offset">
+              미세 조정
+            </label>
+            <span className={st.sliderValue}>
+              {off > 0 ? `+${off}` : off}단계
             </span>
           </div>
           <input
-            className={s.range}
+            id="density-offset"
+            className={st.range}
             type="range"
             min={-2}
             max={2}
@@ -83,72 +122,51 @@ export function DensityControl({
             value={off}
             onChange={(e) => setOff(Number(e.target.value))}
           />
-          <div className={s.sliderCaption}>
-            자동 비례값에서 살짝 키우거나 줄일 수 있어요
+          <div className={st.rangeEnds}>
+            <span>-2</span>
+            <span>+2</span>
           </div>
+          <div className={st.hint}>한 단계마다 기본 크기에서 4%씩 키우거나 줄입니다.</div>
         </div>
       </div>
 
-      <div className={s.compareCaption}>같은 메뉴, 항목 수에 따라 글자가 자동 비례</div>
-
-      <div className={s.previewWrap}>
-        <div>
-          <div className={s.previewCard}>
-            <div className={s.previewHeader}>니혼슈</div>
-            <div className={s.previewBody}>
-              {previewItems.map((it) => (
-                <div
-                  key={it.id}
-                  className={s.previewRow}
-                  style={{ padding: `${6 * scale}px 0` }}
-                >
-                  <div
-                    className={s.previewThumb}
-                    style={{ width: 13 * scale, height: 32 * scale }}
-                  />
-                  <span className={s.previewName} style={{ fontSize: 15 * scale }}>
+      <div className={f.card}>
+        <div className={st.previewTitle}>미리 보기 · {pct(scale)}</div>
+        <div className={st.preview}>
+          {previewItems.length === 0 ? (
+            <div className={st.previewEmpty}>미리 볼 메뉴가 없어요.</div>
+          ) : (
+            previewItems.map((it) => (
+              <div key={it.id} className={st.previewRow}>
+                <div className={st.previewText}>
+                  <span className={st.previewName} style={{ fontSize: 17.5 * scale }}>
                     {it.name}
                   </span>
-                  <span className={s.previewPrice} style={{ fontSize: 11.5 * scale }}>
-                    {formatPrice(it.priceGlass)}
-                  </span>
+                  {it.description && (
+                    <span className={st.previewDesc} style={{ fontSize: 12 * scale }}>
+                      {it.description}
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
-            <div className={s.previewDots}>
-              {Array.from({ length: pages }).map((_, i) => (
-                <span
-                  key={i}
-                  className={`${s.previewDot} ${i === 0 ? s.previewDotActive : ""}`}
-                />
-              ))}
-            </div>
-          </div>
-          <div
-            style={{
-              textAlign: "center",
-              fontSize: 11.5,
-              fontWeight: 700,
-              color: "var(--c-text)",
-              marginTop: 8,
-            }}
-          >
-            {n}종 / 페이지 · {scale >= 1 ? "큰" : "작은"} 글씨
-          </div>
+                <span className={st.previewPrice}>{formatPrice(it.priceGlass)}</span>
+              </div>
+            ))
+          )}
         </div>
+        <div className={f.footNote}>처음 값은 100%예요. 저장하면 모든 태블릿에 바로 반영돼요.</div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 24 }}>
+      <div className={`${st.saveBar} ${st.narrow}`}>
         <button
-          className={s.saveBtn}
-          style={{ maxWidth: 320 }}
+          type="button"
+          className={`${f.btn} ${f.btnPrimary} ${f.btnBlock}`}
           disabled={!dirty || busy}
           onClick={save}
         >
-          {dirty ? "저장하기" : "저장됨"}
+          {busy ? "저장 중…" : "저장"}
         </button>
       </div>
       {node}
-    </AdminShell>
+    </AdminFrame>
   );
 }

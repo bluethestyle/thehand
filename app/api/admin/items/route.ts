@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/supabase";
 import { fail, guard, mmdd, ok } from "@/lib/admin-api";
 
@@ -31,9 +32,13 @@ const COLMAP: Record<string, string> = {
   abv: "abv",
   sortOrder: "sort_order",
   imageUrl: "image_url",
+  mapX: "map_x",
+  mapY: "map_y",
 };
 
-/** 항목 상태/필드 변경. 닫힘 시 closed_at 기록, 판매중 복원 시 해제. */
+const STATUSES = ["selling", "soldout", "closed"];
+
+/** 항목 상태/필드 변경. 숨김(closed) 시 closed_at 기록, 판매·품절로 바꾸면 해제. */
 export async function PATCH(req: Request) {
   const g = await guard();
   if (g) return g;
@@ -49,8 +54,10 @@ export async function PATCH(req: Request) {
     const col = COLMAP[k];
     if (col) upd[col] = v;
   }
+  if ("status" in patch && !STATUSES.includes(String(patch.status)))
+    return fail("알 수 없는 상태입니다.");
   if (patch.status === "closed") upd.closed_at = mmdd(new Date());
-  if (patch.status === "selling") upd.closed_at = null;
+  else if (patch.status === "selling" || patch.status === "soldout") upd.closed_at = null;
   if (Object.keys(upd).length === 0) return fail("변경할 필드가 없습니다.");
 
   const sb = adminClient();
@@ -74,17 +81,29 @@ export async function POST(req: Request) {
 
   const sb = adminClient();
 
-  // 순서 변경: 주어진 id 순서대로 sort_order 1..N 재기록
+  // 순서 변경: 주어진 id 순서대로 sort_order 1..N 재기록. 실패한 항목은 개수와 id로 알려 준다.
   if (body.action === "reorder" && Array.isArray(body.orderedIds)) {
     const ids = body.orderedIds;
-    const results = await Promise.all(
+    const results = await Promise.allSettled(
       ids.map((id, i) =>
         sb.from("thehand_items").update({ sort_order: i + 1 }).eq("id", id)
       )
     );
-    const err = results.find((r) => r.error);
-    if (err?.error) return fail(err.error.message, 500);
-    return ok();
+    const failed: string[] = [];
+    results.forEach((r, i) => {
+      if (r.status === "rejected" || r.value.error) failed.push(ids[i]);
+    });
+    if (failed.length > 0) {
+      return NextResponse.json(
+        {
+          error: `${ids.length}개 중 ${failed.length}개의 순서를 저장하지 못했어요.`,
+          failed,
+          saved: ids.length - failed.length,
+        },
+        { status: 500 }
+      );
+    }
+    return ok({ saved: ids.length });
   }
 
   if (!body.categoryKey) return fail("categoryKey가 필요합니다.");
@@ -99,12 +118,14 @@ export async function POST(req: Request) {
   const nextOrder = (maxRows?.[0]?.sort_order ?? 0) + 1;
   const id = `${body.categoryKey}-${Date.now().toString(36)}`;
 
+  // 새 메뉴는 숨김(closed)으로 만든다. 가격·설명을 채우기 전에 손님 메뉴판에 빈 항목이 뜨지 않게.
   const row = {
     id,
     category_key: body.categoryKey,
     band_key: body.bandKey ?? null,
     name: body.name?.trim() || "새 메뉴",
-    status: "selling",
+    status: "closed",
+    closed_at: mmdd(new Date()),
     sort_order: nextOrder,
   };
   const { error } = await sb.from("thehand_items").insert(row);

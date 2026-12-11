@@ -1,7 +1,9 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
+import { ChevronLeftIcon, LogoutIcon, TabletIcon } from "./icons";
+import { useAdminLogoUrl } from "./AdminBrand";
 import s from "./admin-v2.module.css";
 
 export type AdminTab = "menu" | "pages" | "origins" | "notices" | "settings";
@@ -11,76 +13,191 @@ const TABS: { key: AdminTab; label: string; href: string }[] = [
   { key: "pages", label: "페이지·순서", href: "/admin" },
   { key: "origins", label: "원산지", href: "/admin/origins" },
   { key: "notices", label: "공지·이벤트", href: "/admin/notices" },
-  { key: "settings", label: "영업 정보", href: "/admin/settings" },
+  { key: "settings", label: "설정", href: "/admin/settings" },
 ];
 
 export function AdminFrame({
   tab,
   breadcrumb,
+  back,
+  onBeforeBack,
   logoUrl,
   children,
 }: {
   tab?: AdminTab;
-  breadcrumb?: string; // 수정 서브페이지: 탭 대신 브레드크럼
+  /** 수정 서브페이지: 탭 대신 뒤로 버튼 + 브레드크럼 */
+  breadcrumb?: string;
+  back?: { label: string; href: string };
+  /** 뒤로·탭·손님 화면·로그아웃으로 떠나기 전에 호출. false 를 돌려주면 이동하지 않음(저장 안 한 변경 확인용) */
+  onBeforeBack?: () => boolean;
+  /** 지정하면 레이아웃에서 받은 로고보다 우선 */
   logoUrl?: string | null;
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const contextLogo = useAdminLogoUrl();
+  // null 을 넘기면(기본 로고로 되돌림) 레이아웃 값으로 돌아가지 않고 기본 마크를 보여 준다
+  const logo = logoUrl !== undefined ? logoUrl : contextLogo;
+
+  /** 저장 안 한 변경 확인을 거쳐 이동 */
+  function leave(go: () => void) {
+    if (onBeforeBack && onBeforeBack() === false) return;
+    markAdminLeaving();
+    go();
+  }
 
   async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    window.location.href = "/";
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      window.location.href = "/";
+    }
+  }
+
+  function goBack() {
+    if (!back) return;
+    leave(() => router.push(back.href));
   }
 
   return (
     <div className={s.root}>
-      <header className={s.topbar}>
-        {logoUrl ? (
-          <div className={s.logoMark}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoUrl} alt="" />
+      <div className={s.chrome}>
+        <header className={s.topbar}>
+          <div className={s.topLeft}>
+            {logo ? (
+              <div className={s.logoMark}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={logo} alt="" />
+              </div>
+            ) : (
+              <LogoMark size={28} title="" />
+            )}
+            <span className={s.brand}>더핸드 관리</span>
+          </div>
+          <div className={s.topRight}>
+            <button type="button" className={s.topBtn} onClick={() => leave(() => router.push("/"))}>
+              <TabletIcon size={18} />
+              <span>손님 화면</span>
+            </button>
+            <button type="button" className={s.topBtn} onClick={() => leave(logout)}>
+              <LogoutIcon size={18} />
+              <span>로그아웃</span>
+            </button>
+          </div>
+        </header>
+
+        {breadcrumb ? (
+          <div className={s.subbar}>
+            {back && (
+              <button type="button" className={s.backBtn} onClick={goBack}>
+                <ChevronLeftIcon size={20} />
+                <span>{back.label}</span>
+              </button>
+            )}
+            <span className={s.breadcrumb}>{breadcrumb}</span>
           </div>
         ) : (
-          <LogoMark size={26} title="" />
+          <nav className={s.tabs} aria-label="관리 영역">
+            {TABS.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className={`${s.tab} ${t.key === tab ? s.tabActive : ""}`}
+                aria-current={t.key === tab ? "page" : undefined}
+                onClick={() => leave(() => router.push(t.href))}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
         )}
-        <span className={s.brand}>더핸드 관리</span>
-        <div className={s.topRight}>
-          <button onClick={() => router.push("/admin/password")}>비밀번호 변경</button>
-          <span>·</span>
-          <button onClick={logout}>로그아웃</button>
-        </div>
-      </header>
-
-      {breadcrumb ? (
-        <div className={s.breadcrumb}>{breadcrumb}</div>
-      ) : (
-        <nav className={s.tabs} aria-label="관리 영역">
-          {TABS.map((t) => (
-            <button
-              key={t.key}
-              className={`${s.tab} ${t.key === tab ? s.tabActive : ""}`}
-              onClick={() => router.push(t.href)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
-      )}
+      </div>
 
       <div className={s.content}>{children}</div>
     </div>
   );
 }
 
-/** 토스트 훅 (v2) */
+/** 확인을 거쳐 떠나는 중이면 beforeunload 경고를 다시 띄우지 않도록 표시 */
+let adminLeaving = false;
+export function markAdminLeaving() {
+  adminLeaving = true;
+  window.setTimeout(() => {
+    adminLeaving = false;
+  }, 3000);
+}
+export function isAdminLeaving() {
+  return adminLeaving;
+}
+
+/** 토스트 훅 (v2)
+ * show("저장했어요") · show("저장하지 못했어요", { tone: "error" })
+ * show("품절로 바꿨어요", { action: { label: "되돌리기", onClick: undo } })
+ * flash("저장했어요") 은 다음 화면으로 넘어간 뒤에 보여 줄 메시지(sessionStorage 경유).
+ */
+type ToastTone = "ok" | "error";
+type ToastAction = { label: string; onClick: () => void };
+type ToastState = { msg: string; tone: ToastTone; action?: ToastAction } | null;
+const FLASH_KEY = "thehand.admin.flash";
+
 export function useToast() {
-  const [msg, setMsg] = useState<string | null>(null);
-  const show = (m: string) => {
-    setMsg(m);
-    window.setTimeout(() => setMsg(null), 1800);
-  };
-  const node = msg ? <div className={s.toast}>{msg}</div> : null;
-  return { show, node };
+  const [t, setT] = useState<ToastState>(null);
+  const timer = useRef<number | null>(null);
+
+  const show = useCallback(
+    (msg: string, opts?: { tone?: ToastTone; action?: ToastAction }) => {
+      if (timer.current) window.clearTimeout(timer.current);
+      setT({ msg, tone: opts?.tone ?? "ok", action: opts?.action });
+      const ms = opts?.action ? 5000 : opts?.tone === "error" ? 3200 : 1800;
+      timer.current = window.setTimeout(() => setT(null), ms);
+    },
+    [],
+  );
+
+  const flash = useCallback((msg: string) => {
+    try {
+      window.sessionStorage.setItem(FLASH_KEY, msg);
+    } catch {
+      /* 저장 못 하면 생략 */
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const m = window.sessionStorage.getItem(FLASH_KEY);
+      if (m) {
+        window.sessionStorage.removeItem(FLASH_KEY);
+        show(m);
+      }
+    } catch {
+      /* noop */
+    }
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, [show]);
+
+  const node = t ? (
+    <div
+      className={`${s.toast} ${t.tone === "error" ? s.toastError : ""}`}
+      role={t.tone === "error" ? "alert" : "status"}
+    >
+      <span>{t.msg}</span>
+      {t.action && (
+        <button
+          type="button"
+          className={s.toastAction}
+          onClick={() => {
+            t.action?.onClick();
+            setT(null);
+          }}
+        >
+          {t.action.label}
+        </button>
+      )}
+    </div>
+  ) : null;
+  return { show, flash, node };
 }
 
 /** 토글 스위치 (v2) */
@@ -88,10 +205,13 @@ export function Toggle({
   on,
   onChange,
   disabled,
+  label,
 }: {
   on: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  /** 화면 낭독용 이름(선택) */
+  label?: string;
 }) {
   return (
     <button
@@ -100,6 +220,7 @@ export function Toggle({
       onClick={() => !disabled && onChange(!on)}
       disabled={disabled}
       aria-pressed={on}
+      aria-label={label}
     >
       <span className={s.toggleKnob} />
     </button>
