@@ -21,6 +21,7 @@ import { CSS } from "@dnd-kit/utilities";
 import type { MenuPage, PageType } from "@/lib/types";
 import { AdminFrame, useToast } from "./AdminFrame";
 import { EyeIcon, EyeOffIcon, PencilIcon } from "./icons";
+import { LogoMark } from "@/components/brand/Logo";
 import s from "./admin.module.css";
 
 const CATEGORY_COLOR: Record<string, string> = {
@@ -52,9 +53,7 @@ function Thumb({ page }: { page: MenuPage }) {
   if (page.type === "cover") {
     return (
       <div className={s.pageThumb} style={{ background: "#111418" }}>
-        <span className={s.pageThumbGlyph} style={{ color: "#E2A04F" }}>
-          手
-        </span>
+        <LogoMark size={26} title="" />
       </div>
     );
   }

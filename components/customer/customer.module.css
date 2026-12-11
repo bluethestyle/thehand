@@ -54,7 +54,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 28px;
-  color: #f3ede2;
+  color: var(--c-on-dark);
 }
 .logoMark {
   width: 28px;
@@ -561,18 +561,70 @@
   border-top: 1px solid var(--c-border);
   display: flex;
   align-items: center;
-  padding: 0 28px;
+  gap: 12px;
+  /* 오른쪽은 관리자 ⚙ 버튼(우하단 40px) 자리를 비워 둠 */
+  padding: 0 52px 0 16px;
   position: relative;
 }
-.pagerHint {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--c-muted-2);
+
+/* 섹션 바로가기 (점 표시 대체) */
+.sectionNav {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
 }
-.dots {
+.sectionNav::-webkit-scrollbar {
+  display: none;
+}
+/* 넘치지 않으면 가운데, 넘치면 왼쪽부터 (justify-content:center 는 앞쪽이 잘림) */
+.sectionNav > :first-child {
+  margin-left: auto;
+}
+.sectionNav > :last-child {
+  margin-right: auto;
+}
+.sectionTab {
+  flex: none;
+  position: relative;
+  height: 44px;
+  padding: 0 13px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-muted-2);
+  white-space: nowrap;
+  transition: color var(--t-tap), background var(--t-tap);
+}
+.sectionTab:active {
+  background: var(--c-sand);
+}
+.sectionTabActive {
+  color: var(--c-text);
+  font-weight: 700;
+}
+.sectionTabActive::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 13px;
+  right: 13px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-brand);
+}
+
+.dots {
+  flex: 1 1 auto;
+  justify-content: center;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -592,10 +644,11 @@
   background: var(--c-accent);
 }
 .counter {
-  margin-left: auto;
+  flex: none;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-muted-2);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 좌우 화살표 */
@@ -604,19 +657,26 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: 5;
-  width: 40px;
-  height: 56px;
+  width: 28px; /* 본문 좌우 여백(28px) 안에 들어가도록 */
+  height: 72px;
   display: grid;
   place-items: center;
-  font-size: 30px;
-  font-weight: 300;
-  color: var(--c-border-2);
+  padding: 0;
+  color: var(--c-muted-2);
   background: none;
   border: none;
-  opacity: 0.7;
+  opacity: 0.55;
+  transition: opacity var(--t-tap);
+}
+.arrow:active {
+  opacity: 1;
 }
 .arrow:disabled {
-  opacity: 0.2;
+  opacity: 0;
+  pointer-events: none;
+}
+.arrowOnDark {
+  color: var(--c-on-dark-muted);
 }
 .arrowLeft {
   left: 0;
@@ -633,29 +693,21 @@
   align-items: center;
   justify-content: center;
   gap: 22px;
-  background: radial-gradient(circle at 50% 35%, #1b1f27, #111418 70%);
-  color: #f3ede2;
+  background: radial-gradient(circle at 50% 38%, #1b1f27, var(--c-header) 70%);
+  color: var(--c-on-dark);
   text-align: center;
   padding: 40px;
 }
 .coverMark {
-  width: 92px;
-  height: 92px;
+  /* 어두운 표지 위에서 마크 테두리가 보이도록 은은한 금빛 윤곽 */
   border-radius: 22px;
-  background: linear-gradient(135deg, var(--c-gold-a), var(--c-gold-b));
-  display: grid;
-  place-items: center;
-  font-family: var(--font-serif);
-  font-size: 50px;
-  font-weight: 700;
-  color: #1e1e36;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 1px rgba(226, 160, 79, 0.28), 0 18px 44px rgba(0, 0, 0, 0.45);
 }
 .coverBrand {
-  font-size: 38px;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  margin-right: -0.22em;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  margin-right: -0.28em;
 }
 .coverRule {
   width: 64px;
@@ -666,7 +718,7 @@
 .coverSub {
   font-size: 14px;
   font-weight: 400;
-  color: #b8ae9c;
+  color: var(--c-on-dark-muted);
   letter-spacing: 0.04em;
 }
 .coverHint {
@@ -675,9 +727,9 @@
   right: 0;
   bottom: 36px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: #c9a24b;
+  color: var(--c-gold-text);
   letter-spacing: 0.02em;
   animation: coverHintPulse 1.8s var(--ease) infinite;
 }
@@ -762,11 +814,6 @@
 }
 .imageDrop svg {
   opacity: 0.5;
-}
-.imageDrop span {
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #8e8576;
 }
 .imageReal {
   position: absolute;

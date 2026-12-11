@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell, useToast } from "./AdminShell";
+import { LogoMark } from "@/components/brand/Logo";
 import s from "./admin.module.css";
 
 export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | null }) {
@@ -76,9 +77,7 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
             borderRadius: 20,
             display: "grid",
             placeItems: "center",
-            background: logoUrl
-              ? "#fff"
-              : "linear-gradient(135deg, var(--c-gold-a), var(--c-gold-b))",
+            background: logoUrl ? "#fff" : "var(--c-dark)",
             border: "1px solid var(--c-border)",
             overflow: "hidden",
           }}
@@ -91,20 +90,11 @@ export function BrandingSettings({ initialLogoUrl }: { initialLogoUrl: string | 
               style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           ) : (
-            <span
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontSize: 56,
-                fontWeight: 700,
-                color: "#1e1e36",
-              }}
-            >
-              手
-            </span>
+            <LogoMark size={120} />
           )}
         </div>
         <p style={{ fontSize: 12.5, color: "var(--c-muted)", margin: "0 0 18px" }}>
-          {logoUrl ? "업로드된 로고 사용 중" : "기본 手 마크 사용 중"}
+          {logoUrl ? "업로드된 로고 사용 중" : "기본 로고 사용 중"}
         </p>
 
         <input

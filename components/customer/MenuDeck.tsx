@@ -126,7 +126,7 @@ export function MenuDeck({
 
   // ── 포인터 스와이프 ──
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button, input, a")) return;
+    if ((e.target as HTMLElement).closest("button, input, a, nav")) return;
     drag.current = { startX: e.clientX, startY: e.clientY, axis: null };
     setDragging(true);
     try {

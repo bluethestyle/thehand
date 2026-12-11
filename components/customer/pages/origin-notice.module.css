@@ -17,12 +17,12 @@
   align-items: baseline;
   gap: 14px;
   padding: 12px 0;
-  border-bottom: 1px solid #ede8e0;
+  border-bottom: 1px solid var(--c-border);
 }
 .ing {
   font-size: 16px;
   font-weight: 600;
-  color: #2d3436;
+  color: var(--c-text);
   white-space: nowrap;
 }
 .leader {
@@ -34,12 +34,12 @@
 .origin {
   font-size: 15px;
   font-weight: 700;
-  color: #5c564e;
+  color: var(--c-label);
   white-space: nowrap;
 }
 .footNote {
   text-align: center;
   font-size: 11.5px;
-  color: #9a8f80;
+  color: var(--c-muted-2);
   margin-top: 24px;
 }

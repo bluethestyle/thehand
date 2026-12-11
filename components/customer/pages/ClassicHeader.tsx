@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/brand/Logo";
 import h from "./classic-header.module.css";
 
 /**
@@ -15,7 +16,10 @@ export function ClassicHeader({
 }) {
   return (
     <header className={h.head}>
-      <div className={h.brand}>THE HAND</div>
+      <div className={h.brand}>
+        <LogoMark size={18} variant="line" title="" />
+        <span className={h.brandText}>THE HAND</span>
+      </div>
       <div className={h.titleRow}>
         <span className={h.rule} />
         <h2 className={h.title}>
