@@ -7,17 +7,17 @@
   gap: 6px;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--c-border-2);
   background: var(--c-card);
   color: var(--c-muted-3);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 .saveBtnOn {
-  background: var(--c-grade);
-  border-color: var(--c-grade);
-  color: #fff;
+  background: var(--c-dark);
+  border-color: var(--c-dark);
+  color: var(--c-on-dark);
 }
 .saveBtn:disabled {
   cursor: default;
@@ -27,7 +27,7 @@
 }
 .dirtyNote {
   margin: -6px 0 12px;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--c-warm);
 }
@@ -44,7 +44,7 @@
 .tableHead {
   padding: 0 0 8px;
   border-bottom: 1px solid var(--c-border-2);
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--c-muted-4);
 }
 .thHandle {
@@ -64,8 +64,9 @@
 .rowDragging {
   position: relative;
   z-index: 5;
-  box-shadow: var(--shadow-card);
-  border-radius: var(--r-card);
+  border: 1px solid var(--c-text);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-drag);
 }
 .handle {
   grid-area: handle;
@@ -74,7 +75,7 @@
   display: grid;
   place-items: center;
   border: none;
-  border-radius: var(--r-card);
+  border-radius: var(--r-md);
   background: none;
   color: var(--c-faint);
   cursor: grab;
@@ -100,9 +101,9 @@
   min-width: 0;
   min-height: 44px;
   border: 1px solid var(--c-border-2);
-  border-radius: var(--r-card);
+  border-radius: var(--r-md);
   padding: 0 12px;
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-family: inherit;
   color: var(--c-text);
   font-weight: 600;
@@ -115,10 +116,11 @@
 .req {
   flex: none;
   padding: 3px 8px;
-  border-radius: var(--r-full);
-  background: var(--c-sand-2);
+  border-radius: var(--r-sm);
+  border: none;
+  background: var(--style-junshu-tint);
   color: var(--c-grade);
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -127,10 +129,10 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid var(--c-border-2);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   background: var(--c-sand);
   color: var(--c-label);
-  font-size: 13px;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 .quick:disabled {
@@ -144,7 +146,7 @@
   display: grid;
   place-items: center;
   border: none;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   background: none;
   color: var(--c-muted-2);
 }
@@ -156,7 +158,7 @@
 
 .empty {
   padding: 20px 4px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   color: var(--c-muted);
   text-align: center;
 }
@@ -169,10 +171,10 @@
   min-height: 48px;
   margin-top: 14px;
   border: 1px dashed var(--c-border-2);
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   background: var(--c-card);
   color: var(--c-text);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 .addRow:active {
@@ -180,7 +182,7 @@
 }
 .legend {
   margin: 12px 0 0;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--c-muted);
   word-break: keep-all;

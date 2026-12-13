@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(17, 20, 24, 0.5);
+  background: var(--c-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15,8 +15,8 @@
   overflow-y: auto;
   background: var(--c-card);
   color: var(--c-text);
-  border-radius: var(--r-sheet);
-  box-shadow: var(--shadow-frame);
+  border: 1px solid var(--c-border-2);
+  border-radius: var(--r-lg);
   padding: 8px 20px 20px;
   outline: none;
 }
@@ -29,8 +29,8 @@
 .title {
   flex: 1 1 auto;
   margin: 0;
-  font-size: 17px;
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: 700;
   line-height: 1.35;
   word-break: keep-all;
 }
@@ -40,7 +40,7 @@
   height: 44px;
   margin-right: -10px;
   border: none;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   background: none;
   color: var(--c-muted);
   display: grid;
@@ -54,7 +54,7 @@
 }
 .desc {
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.55;
   color: var(--c-muted);
   word-break: keep-all;
@@ -72,11 +72,11 @@
 .btn {
   min-height: 44px;
   padding: 0 20px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--c-border-2);
   background: var(--c-card);
   color: var(--c-text);
-  font-size: 15px;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 .btn:disabled {
@@ -84,14 +84,14 @@
   cursor: default;
 }
 .btnPrimary {
-  background: var(--c-grade);
-  border-color: var(--c-grade);
-  color: #fff;
+  background: var(--c-dark);
+  border-color: var(--c-dark);
+  color: var(--c-on-dark);
 }
 .btnDanger {
   background: var(--c-error);
   border-color: var(--c-error);
-  color: #fff;
+  color: var(--c-card);
 }
 
 /* 좁은 화면: 아래에서 올라오는 시트 */
@@ -103,8 +103,7 @@
   .panel {
     width: 100%;
     max-height: 88dvh;
-    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-    box-shadow: var(--shadow-sheet);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
     padding-bottom: calc(20px + env(safe-area-inset-bottom));
   }
   .foot > * {
