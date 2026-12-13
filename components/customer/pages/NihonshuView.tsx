@@ -2,7 +2,6 @@ import type { CategoryBand, MenuItem, RenderedPage } from "@/lib/types";
 import { groupByBand } from "@/lib/menu";
 import { formatPrice } from "@/lib/format";
 import { ClassicHeader } from "./ClassicHeader";
-import { BottleIcon } from "../icons";
 import s from "./nihonshu.module.css";
 
 function specLine(it: MenuItem): string {
@@ -24,23 +23,23 @@ function PriceCol({ label, vol, value }: { label: string; vol: string; value: nu
   );
 }
 
-function SakeRow({ item }: { item: MenuItem }) {
+function SakeRow({ item, showThumbCol }: { item: MenuItem; showThumbCol: boolean }) {
   const soldout = item.status === "soldout";
   const spec = specLine(item);
   return (
     <div className={`${s.row} ${soldout ? s.rowSoldout : ""}`}>
-      <div className={s.thumb}>
-        {item.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={item.imageUrl} alt={item.name} />
+      {showThumbCol &&
+        (item.imageUrl ? (
+          <div className={s.thumb}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.imageUrl} alt={item.name} />
+          </div>
         ) : (
-          <BottleIcon size={44} />
-        )}
-      </div>
+          <div className={s.thumbEmpty} aria-hidden="true" />
+        ))}
 
       <div className={s.body}>
         <div className={s.nameRow}>
-          {item.featured && <span className={s.star}>★</span>}
           <span className={`${s.name} ${item.featured ? s.nameHl : ""}`}>{item.name}</span>
           {item.region && <span className={s.region}>({item.region})</span>}
           {item.badge === "NEW" && <span className={s.newBadge}>NEW</span>}
@@ -73,7 +72,7 @@ function SakeRow({ item }: { item: MenuItem }) {
           {item.flagNote && item.flagNote !== "여름 한정" && (
             <span className={`${s.flag} ${s.flagMuted}`}>{item.flagNote}</span>
           )}
-          {item.heatable && <span className={`${s.flag} ${s.flagHeat}`}>♨ 데움(아츠캉) 가능</span>}
+          {item.heatable && <span className={`${s.flag} ${s.flagHeat}`}>데움 가능</span>}
           {item.flagNote === "여름 한정" && (
             <span className={`${s.flag} ${s.flagSeason}`}>여름 한정</span>
           )}
@@ -91,7 +90,9 @@ export function NihonshuView({
   bands?: CategoryBand[];
 }) {
   const page = rendered.source;
-  const groups = groupByBand(rendered.items ?? [], bands);
+  const items = rendered.items ?? [];
+  const showThumbCol = items.some((it) => Boolean(it.imageUrl));
+  const groups = groupByBand(items, bands);
 
   return (
     <>
@@ -108,12 +109,12 @@ export function NihonshuView({
             )}
             {g.band && <div className={s.bandRule} />}
             {g.items.map((item) => (
-              <SakeRow key={item.id} item={item} />
+              <SakeRow key={item.id} item={item} showThumbCol={showThumbCol} />
             ))}
           </div>
         ))}
         <div className={s.footNote}>
-          ∗ 모든 사케는 차게 제공됩니다 · 데움(아츠캉)은 ♨ 표시 메뉴만 가능 ∗
+          모든 사케는 차게 제공됩니다 · 데움 가능 표시 메뉴만 아츠캉 제공
         </div>
       </div>
     </>

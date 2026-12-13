@@ -10,10 +10,11 @@ export function ClassicHeader({
   ko,
   subtitle,
 }: {
-  ja?: string | null; // 日本酒 (없으면 한글만 크게)
+  ja?: string | null; // 日本酒 (없거나 ko와 같으면 한글만 표시)
   ko: string; // 니혼슈
   subtitle?: string | null;
 }) {
+  const showJa = Boolean(ja && ja.trim() !== ko.trim());
   return (
     <header className={h.head}>
       <div className={h.brand}>
@@ -23,7 +24,7 @@ export function ClassicHeader({
       <div className={h.titleRow}>
         <span className={h.rule} />
         <h2 className={h.title}>
-          {ja ? (
+          {showJa ? (
             <>
               <span className={h.ja}>{ja}</span>
               <span className={h.ko}>{ko}</span>

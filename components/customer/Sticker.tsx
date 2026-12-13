@@ -57,7 +57,14 @@ export function StickerBody({ sticker }: { sticker: Sticker }) {
       );
     default:
       return (
-        <div className={s.stBadge} style={{ background: "#fff", color: "var(--c-text)" }}>
+        <div
+          className={s.stBadge}
+          style={{
+            background: "var(--c-page)",
+            color: "var(--c-text)",
+            border: "1px solid var(--c-border-2)",
+          }}
+        >
           {sticker.text}
         </div>
       );
@@ -66,7 +73,6 @@ export function StickerBody({ sticker }: { sticker: Sticker }) {
 
 /** 위치/회전/크기까지 적용된 손님 화면용 스티커. */
 export function StickerView({ sticker }: { sticker: Sticker }) {
-  const isCard = sticker.kind === "priceCard";
   return (
     <div
       className={s.sticker}
@@ -75,7 +81,6 @@ export function StickerView({ sticker }: { sticker: Sticker }) {
         top: `${sticker.yPct}%`,
         transform: `translate(-50%, -50%) rotate(${sticker.rotation}deg) scale(${sticker.scale})`,
         zIndex: sticker.z,
-        filter: isCard ? "none" : undefined,
       }}
     >
       <StickerBody sticker={sticker} />

@@ -7,9 +7,11 @@ import s from "./yori.module.css";
 type Pill = { label: string; bg: string; color: string };
 
 function pillOf(item: MenuItem): Pill | null {
-  if (item.badge === "NEW") return { label: "NEW", bg: "#f39c12", color: "#2d3436" };
-  if (item.badge === "계절한정") return { label: "계절", bg: "#e2f1ee", color: "#1f7a6e" };
-  if (item.badge === "추천" || item.featured) return { label: "추천", bg: "#fbf1dc", color: "#a9761c" };
+  if (item.badge === "NEW") return { label: "NEW", bg: "var(--c-accent)", color: "var(--c-text)" };
+  if (item.badge === "계절한정")
+    return { label: "계절", bg: "var(--c-yori-season-bg)", color: "var(--c-yori-season-text)" };
+  if (item.badge === "추천" || item.featured)
+    return { label: "추천", bg: "var(--c-yori-reco-bg)", color: "var(--c-yori-reco-text)" };
   return null;
 }
 
@@ -67,7 +69,7 @@ export function YoriView({
           <>
             <div className={s.allergyBox}>알레르기가 있으시면 주문 전 직원에게 꼭 문의해 주세요</div>
             <div className={s.footNote}>
-              ∗ 자세한 원산지 표기는 메뉴판 마지막 「원산지 표기」 페이지를 확인해 주세요 ∗
+              자세한 원산지 표기는 메뉴판 마지막 「원산지 표기」 페이지를 확인해 주세요
             </div>
           </>
         )}

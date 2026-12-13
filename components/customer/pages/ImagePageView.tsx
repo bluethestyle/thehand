@@ -1,6 +1,5 @@
 import type { MenuPage } from "@/lib/types";
 import { StickerView } from "../Sticker";
-import { ImagePlaceholderIcon } from "../icons";
 import s from "../customer.module.css";
 
 export function ImagePageView({ page }: { page: MenuPage }) {
@@ -12,9 +11,7 @@ export function ImagePageView({ page }: { page: MenuPage }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img className={s.imageReal} src={page.imageUrl} alt={page.title ?? ""} />
         ) : (
-          <div className={s.imageDrop}>
-            <ImagePlaceholderIcon size={84} />
-          </div>
+          <div className={s.imageDrop} />
         )}
         <div className={s.stickerLayer}>
           {stickers.map((st) => (

@@ -14,9 +14,9 @@ const UNIT_SETS: Record<string, Unit[]> = {
 const SINGLE_PRICE_CATEGORIES = new Set(["yori", "drinks"]); // 요리·음료: 단일가
 
 function rightNote(item: MenuItem): { text: string; color: string } | null {
-  if (item.heatable) return { text: "♨ 데움 가능", color: "#c0560f" };
-  if (item.flagNote === "여름 한정") return { text: "여름 한정", color: "#1f8a8c" };
-  if (item.flagNote) return { text: item.flagNote, color: "#8a7f6e" };
+  if (item.heatable) return { text: "데움 가능", color: "var(--c-warm)" };
+  if (item.flagNote === "여름 한정") return { text: "여름 한정", color: "var(--c-cool)" };
+  if (item.flagNote) return { text: item.flagNote, color: "var(--c-muted-4)" };
   return null;
 }
 
@@ -44,11 +44,9 @@ function SakeRow({
       )}
       <div className={s.rowBody}>
         <div className={s.rowHead}>
-          {item.featured && <span className={s.featuredStar}>★</span>}
-          <span className={s.name}>
-            {item.featured ? <span className={s.nameHi}>{item.name}</span> : item.name}
-          </span>
+          <span className={s.name}>{item.name}</span>
           {item.region && <span className={s.region}>({item.region})</span>}
+          {item.featured && <span className={s.recoInline}>추천</span>}
           {item.badge === "NEW" && <span className={s.newSup}>NEW</span>}
           {item.status === "soldout" && (
             <span className={s.soldoutPill}>일시 품절</span>
@@ -99,9 +97,8 @@ export function MenuPageView({
   if (items.length === 0) {
     return (
       <div className={s.emptyMenu}>
-        <div style={{ fontSize: 26 }}>🗒️</div>
         <div>메뉴 준비 중</div>
-        <div style={{ fontSize: 12, color: "var(--c-faint)" }}>
+        <div style={{ fontSize: "var(--fs-sm)", color: "var(--c-faint)" }}>
           관리자 화면에서 항목을 추가하세요
         </div>
       </div>

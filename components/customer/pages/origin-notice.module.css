@@ -20,7 +20,7 @@
   border-bottom: 1px solid var(--c-border);
 }
 .ing {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 600;
   color: var(--c-text);
   white-space: nowrap;
@@ -28,18 +28,18 @@
 .leader {
   flex: 1 1 auto;
   align-self: center;
-  border-bottom: 1.5px dotted #c9bfb0;
+  border-bottom: 1.5px dotted var(--c-leader);
   min-width: 24px;
 }
 .origin {
-  font-size: 15px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--c-label);
   white-space: nowrap;
 }
 .footNote {
   text-align: center;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: var(--c-muted-2);
   margin-top: 24px;
 }

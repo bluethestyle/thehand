@@ -8,7 +8,7 @@ import { JAPAN_MAP_SVG } from "@/data/japan-map";
 import { prefectureCode } from "@/lib/prefecture";
 import s from "../customer.module.css";
 
-const HILITE_DEFAULT = "#c8902f";
+const HILITE_DEFAULT = "var(--c-grade)";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** 지도 SVG 원본. 같은 객체를 계속 넘겨서 React가 다시 그려도 지도 DOM을 새로 만들지 않게 한다. */
@@ -88,10 +88,11 @@ export function RegionMapView({ items }: { items: MenuItem[] }) {
     <div className={s.regionPage}>
       <div className={s.regionMapBox}>
         <JapanMap code={code} color={color} />
-        <div className={s.regionSelCaption}>
+        <div className={`${s.regionSelCaption} ${selected ? "" : s.regionSelHint}`}>
           {selected ? (
             <>
-              <span style={{ color }}>●</span> {selected.name}
+              <span className={s.captionSwatch} style={{ background: color }} aria-hidden="true" />
+              <span>{selected.name}</span>
               <span className={s.region}> · {selected.region}</span>
             </>
           ) : (
@@ -105,8 +106,14 @@ export function RegionMapView({ items }: { items: MenuItem[] }) {
           <div key={g.band?.key ?? `g-${gi}`}>
             {g.band && (
               <div className={s.bandHeader}>
-                <span className={s.bandJa}>{g.band.ja}</span>
-                {g.band.ko && <span className={s.bandKo}>{g.band.ko}</span>}
+                {g.band.ko ? (
+                  <>
+                    <span className={s.bandJa}>{g.band.ko}</span>
+                    <span className={s.bandKo}>{g.band.ja}</span>
+                  </>
+                ) : (
+                  <span className={s.bandJa}>{g.band.ja}</span>
+                )}
                 {g.band.note && <span className={s.bandNote}>{g.band.note}</span>}
               </div>
             )}

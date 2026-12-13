@@ -20,7 +20,7 @@ export function CoverView({
       <div className={s.coverBrand}>THE HAND</div>
       <div className={s.coverRule} />
       <div className={s.coverSub}>{page.subtitle ?? "사케 바 · 디지털 메뉴판"}</div>
-      <div className={s.coverHint}>탭해서 메뉴 보기 →</div>
+      <div className={s.coverHint}>탭해서 메뉴 보기</div>
     </div>
   );
 }
@@ -53,9 +53,9 @@ export function NoticeView() {
         ))}
       </div>
       <p className={s.originNote}>
-        ∗ 수급 상황에 따라 원산지가 변경될 수 있으며, 변경 시 즉시 수정 표기합니다 ∗
+        수급 상황에 따라 원산지가 변경될 수 있으며, 변경 시 즉시 수정 표기합니다
       </p>
-      <p className={s.originFoot}>∗ 주류 필수 주문 ∗</p>
+      <p className={s.originFoot}>주류 필수 주문</p>
     </div>
   );
 }

@@ -9,13 +9,12 @@ function ShochuRow({ item }: { item: MenuItem }) {
   const meta = [item.region, item.brewery].filter(Boolean).join(" · ");
   return (
     <div className={`${s.row} ${soldout ? s.rowSoldout : ""}`}>
-      <span className={s.bar} style={{ background: color }} />
       <div className={s.body}>
         <div className={s.name}>{item.name}</div>
         <div className={s.metaRow}>
           {item.ingredient && (
-            <span className={s.pill} style={{ background: color }}>
-              <span className={s.pillDot} />
+            <span className={s.ingredient}>
+              <span className={s.swatch} style={{ background: color }} aria-hidden="true" />
               {item.ingredient}
             </span>
           )}
@@ -53,7 +52,7 @@ export function ShochuView({ rendered }: { rendered: RenderedPage }) {
           <ShochuRow key={item.id} item={item} />
         ))}
         <div className={s.footNote}>
-          ∗ 얼음·탄산수·따뜻한 물 등 취향껏 즐기세요 ∗
+          얼음·탄산수·따뜻한 물 등 취향껏 즐기세요
         </div>
       </div>
     </>

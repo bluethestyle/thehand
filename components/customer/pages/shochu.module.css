@@ -1,4 +1,4 @@
-/* 쇼츄 — v2-shochu.svg 기준 (원료색 좌측바 + 2단 가격) */
+/* 쇼츄 — v2-shochu.svg 기준 (원료 색 사각형 + 고정 너비 2단 가격) */
 .wrap {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -15,63 +15,53 @@
 .rowSoldout {
   opacity: 0.5;
 }
-.bar {
-  flex: none;
-  align-self: stretch;
-  width: 5px;
-  min-height: 56px;
-  border-radius: 3px;
-}
 .body {
   flex: 1 1 auto;
   min-width: 0;
 }
 .name {
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--c-text);
 }
 .metaRow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 6px;
   flex-wrap: wrap;
 }
-.pill {
+.ingredient {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 9px;
-  padding: 3px 11px;
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text);
 }
-.pillDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
+.swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
 }
 .meta {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--c-muted);
 }
 .desc {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--c-label);
   line-height: 1.55;
-  margin-top: 9px;
+  margin-top: 8px;
 }
 .flag {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--c-muted-4);
   margin-top: 6px;
 }
 
-/* 우측 2단 가격 — 행 상단 기준으로 라벨/값을 같은 높이에 정렬 */
+/* 우측 2단 가격 — 모든 행의 가격 끝선을 맞추기 위해 고정 너비 사용 */
 .price {
   flex: none;
   display: flex;
@@ -80,33 +70,37 @@
   padding-top: 2px;
 }
 .priceCol {
+  flex: none;
   text-align: right;
-  min-width: 64px;
-  padding: 0 6px;
+  width: 76px;
+  padding: 0 8px;
 }
 .priceColDivide {
-  border-left: 1px solid #e5dfd4;
+  width: 88px;
+  border-left: 1px solid var(--c-divider);
   padding-left: 14px;
+  padding-right: 0;
 }
 .pLabel {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--c-muted-2);
   white-space: nowrap;
   line-height: 1.3;
 }
 .pVal {
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--c-text);
   margin-top: 6px;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .pNone {
   color: var(--c-faint);
 }
 .footNote {
   text-align: center;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--c-muted-2);
   padding: 20px 0 4px;
 }

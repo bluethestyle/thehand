@@ -24,7 +24,7 @@ export function OriginNoticeView({
           ))}
         </div>
         <div className={s.footNote}>
-          ∗ 수급 상황에 따라 원산지가 변경될 수 있으며, 변경 시 즉시 수정 표기합니다 ∗
+          수급 상황에 따라 원산지가 변경될 수 있으며, 변경 시 즉시 수정 표기합니다
         </div>
       </div>
     </>
