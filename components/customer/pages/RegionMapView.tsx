@@ -1,50 +1,63 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { MenuItem } from "@/lib/types";
 import { groupByBand, type BandGroup } from "@/lib/menu";
 import { NIHONSHU_BANDS } from "@/data/seed";
 import { styleMeta } from "@/lib/format";
 import { JAPAN_MAP_SVG } from "@/data/japan-map";
+import { prefectureCode } from "@/lib/prefecture";
 import s from "../customer.module.css";
 
-// 사케 산지(한글) → JIS 현 코드 (geolonia 지도 data-code)
-const REGION_CODE: Record<string, string> = {
-  후쿠시마: "07",
-  치바: "12",
-  후쿠이: "18",
-  미에: "24",
-  효고: "28",
-  돗토리: "31",
-  에히메: "38",
-  고치: "39",
-  구마모토: "43",
-  미야자키: "45",
-  가고시마: "46",
-  오키나와: "47",
-};
-
 const HILITE_DEFAULT = "#c8902f";
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/** 지도 SVG 원본. 같은 객체를 계속 넘겨서 React가 다시 그려도 지도 DOM을 새로 만들지 않게 한다. */
+const MAP_HTML = { __html: JAPAN_MAP_SVG };
+
+/** 정적 지도 본체 — props가 없으니 한 번만 그려진다(페이지를 넘겨도 다시 만들지 않음) */
+const StaticJapanSvg = memo(function StaticJapanSvg() {
+  // SVG는 신뢰된 정적 자산(geolonia, 빌드 시 인라인)
+  return <div className={s.japanMapSvg} dangerouslySetInnerHTML={MAP_HTML} />;
+});
 
 function JapanMap({ code, color }: { code: string | null; color: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const scope = `jm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+
+  // 작은 현(오키나와·도쿄·치바 등)도 보이도록 선택한 현 가운데에 둥근 표시를 붙인다
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    root.querySelectorAll<SVGGElement>("g.prefecture").forEach((g) => {
-      g.style.fill = "#e7ddcb";
-    });
-    if (code) {
-      const g = root.querySelector<SVGGElement>(`g.prefecture[data-code="${code}"]`);
-      if (g) g.style.fill = color;
+    root.querySelectorAll("circle[data-marker]").forEach((el) => el.remove());
+    if (!code) return;
+    const g = root.querySelector<SVGGElement>(`g.prefecture[data-code="${code}"]`);
+    if (!g) return;
+    let box: DOMRect;
+    try {
+      box = g.getBBox();
+    } catch {
+      return;
     }
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const ring = document.createElementNS(SVG_NS, "circle");
+    ring.setAttribute("data-marker", "");
+    ring.setAttribute("cx", String(cx));
+    ring.setAttribute("cy", String(cy));
+    ring.setAttribute("r", "26");
+    ring.setAttribute("class", s.mapMarker);
+    ring.style.stroke = color;
+    g.appendChild(ring);
   }, [code, color]);
+
   return (
-    <div
-      ref={ref}
-      className={s.japanMap}
-      // SVG는 신뢰된 정적 자산(geolonia, 빌드 시 인라인)
-      dangerouslySetInnerHTML={{ __html: JAPAN_MAP_SVG }}
-    />
+    <div ref={ref} id={scope} className={s.japanMap}>
+      {/* 선택 색은 CSS로 입힌다 — 다시 그려져도 사라지지 않음 */}
+      {code && (
+        <style>{`#${scope} g.prefecture[data-code="${code}"]{fill:${color}}`}</style>
+      )}
+      <StaticJapanSvg />
+    </div>
   );
 }
 
@@ -53,7 +66,7 @@ export function RegionMapView({ items }: { items: MenuItem[] }) {
 
   const groups: BandGroup[] = useMemo(() => {
     const has = (it: MenuItem) =>
-      it.status !== "closed" && !!it.region && !!REGION_CODE[it.region];
+      it.status !== "closed" && prefectureCode(it.region) !== null;
     const nihonshu = items
       .filter((it) => it.categoryKey === "nihonshu" && has(it))
       .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -68,7 +81,7 @@ export function RegionMapView({ items }: { items: MenuItem[] }) {
   }, [items]);
 
   const selected = items.find((it) => it.id === selectedId) ?? null;
-  const code = selected?.region ? REGION_CODE[selected.region] ?? null : null;
+  const code = prefectureCode(selected?.region);
   const color = styleMeta(selected?.style)?.color ?? HILITE_DEFAULT;
 
   return (
@@ -105,7 +118,8 @@ export function RegionMapView({ items }: { items: MenuItem[] }) {
                   key={it.id}
                   className={`${s.regionItem} ${active ? s.regionItemActive : ""}`}
                   style={active ? { borderColor: c } : undefined}
-                  onClick={() => setSelectedId(it.id)}
+                  aria-pressed={active}
+                  onClick={() => setSelectedId(active ? null : it.id)}
                 >
                   <span className={s.regionDot} style={{ background: c }} />
                   <span className={s.regionItemName}>{it.name}</span>

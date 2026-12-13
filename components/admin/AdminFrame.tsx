@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LogoMark } from "@/components/brand/Logo";
@@ -38,6 +39,14 @@ export function AdminFrame({
   const contextLogo = useAdminLogoUrl();
   // null 을 넘기면(기본 로고로 되돌림) 레이아웃 값으로 돌아가지 않고 기본 마크를 보여 준다
   const logo = logoUrl !== undefined ? logoUrl : contextLogo;
+  // 누른 탭을 바로 표시 — 다음 화면이 서버에서 올 때까지 기다리는 동안에도 반응이 보이게
+  const [pendingTab, setPendingTab] = useState<AdminTab | null>(null);
+  useEffect(() => {
+    if (!pendingTab) return;
+    // 이동이 실패했을 때 표시가 남아 있지 않도록
+    const id = window.setTimeout(() => setPendingTab(null), 15000);
+    return () => window.clearTimeout(id);
+  }, [pendingTab]);
 
   /** 저장 안 한 변경 확인을 거쳐 이동 */
   function leave(go: () => void) {
@@ -98,17 +107,37 @@ export function AdminFrame({
           </div>
         ) : (
           <nav className={s.tabs} aria-label="관리 영역">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                className={`${s.tab} ${t.key === tab ? s.tabActive : ""}`}
-                aria-current={t.key === tab ? "page" : undefined}
-                onClick={() => leave(() => router.push(t.href))}
-              >
-                {t.label}
-              </button>
-            ))}
+            {TABS.map((t) => {
+              const current = t.key === tab;
+              const shown = pendingTab ? t.key === pendingTab : current;
+              return (
+                // <a> 링크라 화면이 다 준비되기 전에도 눌리고, 미리 불러오기도 된다
+                <Link
+                  key={t.key}
+                  href={t.href}
+                  className={`${s.tab} ${shown ? s.tabActive : ""} ${
+                    t.key === pendingTab ? s.tabPending : ""
+                  }`}
+                  aria-current={current ? "page" : undefined}
+                  onClick={(e) => {
+                    // 새 탭으로 열기(⌘·Ctrl 클릭 등)는 브라우저에 맡긴다
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    if (current) {
+                      e.preventDefault();
+                      return;
+                    }
+                    if (onBeforeBack && onBeforeBack() === false) {
+                      e.preventDefault();
+                      return;
+                    }
+                    markAdminLeaving();
+                    setPendingTab(t.key);
+                  }}
+                >
+                  {t.label}
+                </Link>
+              );
+            })}
           </nav>
         )}
       </div>
