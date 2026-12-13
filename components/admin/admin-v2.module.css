@@ -121,6 +121,26 @@
 .tab:hover {
   color: var(--c-text);
 }
+/* <a> 로 바뀐 탭: 링크 밑줄·색 없이 버튼처럼 보이게 */
+a.tab {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 누른 뒤 다음 화면을 기다리는 동안 밑줄이 숨쉬듯 깜빡임 */
+.tabPending::after {
+  animation: tabPendingPulse 0.9s ease-in-out infinite;
+}
+@keyframes tabPendingPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
 .tabActive {
   color: var(--c-text);
   font-weight: 700;

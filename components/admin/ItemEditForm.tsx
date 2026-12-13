@@ -11,6 +11,7 @@ import {
 import type { CategoryBand, ItemBadge, ItemStatus, MenuItem, SakeStyle } from "@/lib/types";
 import { STYLE_META, styleMeta } from "@/lib/format";
 import { AdminFrame, Toggle, useToast, isAdminLeaving } from "./AdminFrame";
+import { PREFECTURES, prefectureCode } from "@/lib/prefecture";
 import { ImageIcon, TrashIcon, UploadIcon } from "./icons";
 import f from "./admin-v2.module.css";
 import s from "./item-edit.module.css";
@@ -577,9 +578,25 @@ export function ItemEditForm({
                 <input
                   id="ie-region"
                   className={f.input}
+                  list="ie-region-list"
                   value={form.region ?? ""}
                   onChange={(e) => set({ region: e.target.value })}
                 />
+                {/* 손님 산지 지도에 잡히는 현 이름을 목록으로 보여 준다 */}
+                <datalist id="ie-region-list">
+                  {PREFECTURES.map((p) => (
+                    <option key={p.code} value={p.ko} />
+                  ))}
+                </datalist>
+                {form.region?.trim() ? (
+                  !prefectureCode(form.region) && (
+                    <span className={s.fieldHint}>
+                      산지 지도에서 찾을 수 없는 이름이에요. 목록의 현 이름으로 적으면 지도에 나와요.
+                    </span>
+                  )
+                ) : (
+                  <span className={s.fieldHint}>비워 두면 산지 지도에 나오지 않아요.</span>
+                )}
               </div>
               <div className={f.field}>
                 <label htmlFor="ie-brewery">{isShochu ? "양조장 · 도수" : "양조장"}</label>

@@ -1068,9 +1068,20 @@
   max-width: 100%;
 }
 .japanMap :global(g.prefecture) {
+  fill: #e7ddcb;
   stroke: #ffffff;
   stroke-width: 0.8;
   transition: fill 0.25s ease;
+}
+.japanMapSvg {
+  display: contents;
+}
+/* 선택한 현 가운데 둥근 표시 — 오키나와·치바처럼 작은 현도 눈에 띄게 */
+.mapMarker {
+  fill: none;
+  stroke-width: 5;
+  opacity: 0.9;
+  pointer-events: none;
 }
 .regionSelCaption {
   font-size: 13px;
