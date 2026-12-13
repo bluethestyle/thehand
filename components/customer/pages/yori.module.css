@@ -3,10 +3,10 @@
   flex: 1 1 auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 28px 24px;
+  padding: 4px 40px 24px;
 }
 .band {
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--c-grade);
   padding: 18px 0 8px;
@@ -23,19 +23,26 @@
   padding: 14px 0;
   border-bottom: 1px solid var(--c-border);
 }
+.rowSoldout .name,
+.rowSoldout .origin,
+.rowSoldout .pill,
+.rowSoldout .desc,
+.rowSoldout .priceWrap {
+  opacity: 0.55;
+}
 .body {
   flex: 1 1 auto;
   min-width: 0;
 }
 .nameRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
   flex-wrap: wrap;
 }
 .name {
   font-family: var(--font-serif);
-  font-size: var(--fs-lg);
+  font-size: calc(var(--fs-lg) * var(--row-scale, 1));
   font-weight: 700;
   color: var(--c-text);
 }
@@ -49,8 +56,13 @@
   font-size: var(--fs-xs);
   font-weight: 700;
 }
+.soldoutPill {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--c-soldout);
+}
 .desc {
-  font-size: var(--fs-sm);
+  font-size: calc(var(--fs-sm) * var(--row-scale, 1));
   color: var(--c-label);
   line-height: 1.5;
   margin-top: 7px;

@@ -43,6 +43,7 @@
   flex-direction: column;
   height: 100%;
   background: var(--c-page);
+  overflow: hidden;
 }
 
 /* ───────────────────────── 헤더 ───────────────────────── */
@@ -549,9 +550,9 @@
   border-top: 1px solid var(--c-border);
   display: flex;
   align-items: center;
-  gap: 12px;
-  /* 오른쪽은 관리자 버튼 자리와 카운터가 겹치지 않게 여백 확보 */
-  padding: 0 56px 0 16px;
+  gap: 10px;
+  /* 오른쪽은 44px 관리자 버튼과 카운터가 겹치지 않게 여백 확보 */
+  padding: 0 58px 0 12px;
   position: relative;
 }
 
@@ -583,7 +584,7 @@
   flex: none;
   position: relative;
   height: 44px;
-  padding: 0 13px;
+  padding: 0 10px;
   border: none;
   border-radius: var(--r-md);
   background: none;
@@ -603,12 +604,12 @@
 .sectionTabActive::after {
   content: "";
   position: absolute;
-  left: 13px;
-  right: 13px;
+  left: 10px;
+  right: 10px;
   bottom: 6px;
   height: 2px;
   border-radius: var(--r-sm);
-  background: var(--c-brand);
+  background: var(--c-brand-ink);
 }
 
 .dots {
@@ -640,21 +641,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 좌우 화살표 */
+/* 좌우 화살표 (태블릿 엄지 터치 영역 40×80px 확보) */
 .arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   z-index: 5;
-  width: 28px; /* 본문 좌우 여백(28px) 안에 들어가도록 */
-  height: 72px;
+  width: 40px;
+  height: 80px;
   display: grid;
   place-items: center;
   padding: 0;
   color: var(--c-muted-2);
   background: none;
   border: none;
-  opacity: 0.55;
+  opacity: 0.65;
   transition: opacity var(--t-tap);
 }
 .arrow:active {
@@ -779,7 +780,7 @@
 /* ───────────────────────── 이미지 / 이벤트 페이지 ───────────────────────── */
 .imageStage {
   position: absolute;
-  inset: 24px 28px;
+  inset: 24px 40px;
   border-radius: var(--r-lg);
   overflow: visible;
 }
@@ -894,11 +895,11 @@
   padding: 6px 24px 16px;
 }
 .plotCard {
-  padding: 26px 56px 24px;
+  padding: 26px 64px 24px;
 }
 .plot {
   position: relative;
-  width: min(280px, 64vw);
+  width: min(304px, 68vw);
   aspect-ratio: 1;
   margin: 0 auto;
 }
@@ -949,8 +950,9 @@
 }
 .node {
   position: absolute;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
   border-radius: var(--r-full);
   transform: translate(-50%, -50%);
   display: grid;
@@ -960,6 +962,13 @@
   color: var(--c-card);
   border: 2px solid transparent;
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+/* 눈에 보이는 점 크기는 유지하면서 인접 노드를 가리지 않는 선에서 터치 영역 확장 */
+.node::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 .nodeOut {
   background: var(--c-page) !important;
@@ -1077,15 +1086,16 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  /* 오른쪽 넘김 화살표(28px)와 스크롤바가 겹치지 않도록 바깥 여백 확보 */
-  margin-right: 28px;
-  padding: 4px 8px 16px 28px;
+  /* 오른쪽 넘김 화살표(40px)와 스크롤바가 겹치지 않도록 바깥 여백 확보 */
+  margin-right: 40px;
+  padding: 4px 8px 16px 40px;
 }
 .regionItem {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
+  min-height: 44px;
   padding: 10px 8px;
   border: none;
   border-left: 3px solid transparent;
@@ -1124,11 +1134,11 @@
 /* ───────────────────────── 관리자 진입 + 모달 ───────────────────────── */
 .adminFab {
   position: absolute;
-  right: 10px;
-  bottom: 16px;
+  right: 6px;
+  bottom: 10px;
   z-index: 20;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--r-md);
   border: none;
   background: transparent;

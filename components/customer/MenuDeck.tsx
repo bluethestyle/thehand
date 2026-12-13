@@ -42,13 +42,13 @@ export function MenuDeck({
   const pages: RenderedPage[] = useMemo(() => buildRenderedPages(data), [data]);
   const total = pages.length;
 
-  // 테마별 상단 탭 (표지·원산지표기 제외, 섹션별 첫 페이지로 점프)
+  // 테마별 하단 탭 (표지 제외, 원산지 포함 섹션별 첫 페이지로 점프)
   const tabs: DeckTab[] = useMemo(() => {
     const seen = new Set<string>();
     const out: DeckTab[] = [];
     pages.forEach((rp, idx) => {
       const src = rp.source;
-      if (src.type === "cover" || src.type === "notice") return;
+      if (src.type === "cover") return;
       if (seen.has(src.id)) return;
       seen.add(src.id);
       out.push({ id: src.id, label: tabLabel(src), index: idx });
@@ -184,7 +184,7 @@ export function MenuDeck({
   };
 
   const trackStyle: React.CSSProperties = {
-    transform: `translateX(${-safeIndex * deckW + dragX}px)`,
+    transform: `translateX(calc(${-safeIndex * 100}% + ${dragX}px))`,
   };
 
   return (
@@ -225,6 +225,7 @@ function tabLabel(p: MenuPage): string {
   if (p.categoryKey === "drinks") return "음료";
   if (p.mapKind === "region") return "산지";
   if (p.mapKind === "taste") return "취향";
+  if (p.type === "notice") return "원산지";
   return p.title ?? "";
 }
 

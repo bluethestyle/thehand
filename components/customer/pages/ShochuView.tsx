@@ -10,7 +10,10 @@ function ShochuRow({ item }: { item: MenuItem }) {
   return (
     <div className={`${s.row} ${soldout ? s.rowSoldout : ""}`}>
       <div className={s.body}>
-        <div className={s.name}>{item.name}</div>
+        <div className={s.nameRow}>
+          <span className={s.name}>{item.name}</span>
+          {soldout && <span className={s.soldoutPill}>일시 품절</span>}
+        </div>
         <div className={s.metaRow}>
           {item.ingredient && (
             <span className={s.ingredient}>

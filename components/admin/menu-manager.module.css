@@ -292,7 +292,7 @@
 }
 .rowClosed .name,
 .rowClosed .meta {
-  color: var(--c-faint);
+  color: var(--c-muted-2);
 }
 .handle {
   flex: none;
@@ -358,7 +358,7 @@
 }
 .priceInput {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   border: 1px solid var(--c-border-2);
   border-radius: var(--r-md);
   background: var(--c-card);

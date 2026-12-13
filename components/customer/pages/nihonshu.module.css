@@ -3,7 +3,7 @@
   flex: 1 1 auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 28px 24px;
+  padding: 4px 40px 24px;
 }
 
 /* 등급 밴드 헤더 */
@@ -42,7 +42,16 @@
   padding: 16px 0;
   border-bottom: 1px solid var(--c-border);
 }
-.rowSoldout {
+.rowSoldout .thumb,
+.rowSoldout .name,
+.rowSoldout .region,
+.rowSoldout .newBadge,
+.rowSoldout .brewery,
+.rowSoldout .desc,
+.rowSoldout .somm,
+.rowSoldout .pairing,
+.rowSoldout .spec,
+.rowSoldout .priceWrap {
   opacity: 0.55;
 }
 .thumb {
@@ -78,7 +87,7 @@
 }
 .name {
   font-family: var(--font-serif);
-  font-size: var(--fs-xl);
+  font-size: calc(var(--fs-xl) * var(--row-scale, 1));
   font-weight: 700;
   color: var(--c-text);
 }
@@ -94,7 +103,7 @@
   font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--c-brand);
+  color: var(--c-brand-ink);
 }
 .soldoutPill {
   font-size: var(--fs-xs);
@@ -107,7 +116,7 @@
   margin-top: 5px;
 }
 .desc {
-  font-size: var(--fs-sm);
+  font-size: calc(var(--fs-sm) * var(--row-scale, 1));
   color: var(--c-label);
   line-height: 1.55;
   margin-top: 7px;

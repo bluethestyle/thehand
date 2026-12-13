@@ -17,8 +17,9 @@ function pillOf(item: MenuItem): Pill | null {
 
 function YoriRow({ item }: { item: MenuItem }) {
   const pill = pillOf(item);
+  const soldout = item.status === "soldout";
   return (
-    <div className={s.row}>
+    <div className={`${s.row} ${soldout ? s.rowSoldout : ""}`}>
       <div className={s.body}>
         <div className={s.nameRow}>
           <span className={s.name}>{item.name}</span>
@@ -28,6 +29,7 @@ function YoriRow({ item }: { item: MenuItem }) {
               {pill.label}
             </span>
           )}
+          {soldout && <span className={s.soldoutPill}>일시 품절</span>}
         </div>
         {item.description && <div className={s.desc}>{item.description}</div>}
       </div>

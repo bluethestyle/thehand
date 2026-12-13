@@ -1,30 +1,30 @@
 /*
  * THE HAND — 디자인 토큰 & 베이스
  * Pruf 디자인 시스템 기반 (warm neutral + amber).
- * 원본: design-reference/svgview-v3-pages.html, design_handoff README.
+ * 저조도 사케 바 태블릿 열람 환경에 맞춘 따뜻한 미색 한지 톤 + 고대비 잉크.
  */
 
 :root {
-  /* ── 중립 / 배경 ── */
-  --c-app-bg: #e7e2d7; /* 시안 바깥 모래색 배경 (태블릿 거치 프레임 바깥) */
-  --c-page: #fdfcfb; /* 페이지(메뉴 본문) 배경 */
-  --c-card: #ffffff; /* 카드 */
-  --c-sand: #f5f1ec; /* 카테고리 밴드 / 썸네일 placeholder */
-  --c-sand-2: #f7f2e8;
-  --c-image-drop: #ede7dd; /* 사진 미등록 배경 */
-  --c-border: #ede8e0; /* 따뜻한 보더 */
-  --c-border-2: #d8d0c4; /* 점선 보더 / 비활성 dot */
-  --c-divider: #e5dfd4; /* 가격 열 구분선 */
-  --c-leader: #c9bfb0; /* 원산지 점선 리더 */
+  /* ── 중립 / 배경 (저조도 눈부심 완화 미색 한지 톤) ── */
+  --c-app-bg: #dfd7c8; /* 시안 바깥 모래색 배경 (태블릿 거치 프레임 바깥) */
+  --c-page: #f4ede1; /* 페이지(메뉴 본문) 배경 — 저조도 눈부심 완화 */
+  --c-card: #faf6ee; /* 카드 */
+  --c-sand: #ebe2d3; /* 카테고리 밴드 / 썸네일 / 단색 면 */
+  --c-sand-2: #efe7d9;
+  --c-image-drop: #e5dbc9; /* 사진 미등록 배경 */
+  --c-border: #dfd6c6; /* 따뜻한 보더 */
+  --c-border-2: #c9beac; /* 점선 보더 / 비활성 dot */
+  --c-divider: #d8cebd; /* 가격 열 구분선 */
+  --c-leader: #b5a996; /* 원산지 점선 리더 */
   --c-dark: #1c1f26; /* 다크 면 */
   --c-header: #111418; /* 상단 상태바 / 표지 배경 */
   --c-backdrop: rgba(17, 20, 24, 0.5); /* 모달·시트 딤 */
 
-  /* ── 텍스트 (회색 3단계: 보조 / 흐린 보조 / 비활성) ── */
-  --c-text: #2d3436;
-  --c-text-sub: #5c564e; /* 1. 보조 */
-  --c-text-muted: #8a7f6e; /* 2. 흐린 보조 */
-  --c-text-faint: #b5ab99; /* 3. 비활성 */
+  /* ── 텍스트 (회색 3단계: 보조 / 흐린 보조 / 비활성, WCAG AA 대비 확보) ── */
+  --c-text: #222629;
+  --c-text-sub: #4e4840; /* 1. 보조 */
+  --c-text-muted: #665e52; /* 2. 흐린 보조 (#f4ede1 위 5.5:1+) */
+  --c-text-faint: #8f8576; /* 3. 비활성 */
   /* 기존 변수 호환 (관리자·기존 CSS 참조) */
   --c-label: var(--c-text-sub);
   --c-muted: var(--c-text-sub);
@@ -33,57 +33,58 @@
   --c-muted-4: var(--c-text-muted);
   --c-faint: var(--c-text-faint);
   --c-on-dark: #f3ede2; /* 어두운 면 위 글자 */
-  --c-on-dark-muted: #b8ae9c;
+  --c-on-dark-muted: #c2b8a6;
   --c-on-accent: #1e1e36; /* 밝은 강조 버튼 위 글자 */
-  --c-rule: #e0d9cc; /* 등급 구분선 */
+  --c-rule: #cfc4b2; /* 등급 구분선 */
 
-  /* ── 액센트 / 상태 ── */
-  --c-accent: #f39c12; /* amber */
-  --c-brand: #e2a04f; /* 로고 포인트 색 (든든한 호박색) */
+  /* ── 액센트 / 상태 (인쇄 잉크 톤, 고대비) ── */
+  --c-accent: #e09119; /* amber */
+  --c-brand: #e2a04f; /* 로고 마크(어두운 면 위) 호박색 */
+  --c-brand-ink: #8f5714; /* 밝은 종이 위 호박색 글자(5.1:1+) */
   --c-gold-a: #f0c97a;
   --c-gold-b: #c0792a;
   --c-gold-text: #c9a24b;
-  --c-grade: #c8902f; /* 등급명 강조 */
-  --c-highlight: rgba(243, 156, 18, 0.34); /* 추천 술 형광펜 */
-  --c-allergy: #b26b00; /* 요리 알레르기 안내 */
-  --c-success: #00b894;
-  --c-error: #d63031;
-  --c-error-tint: #fbe9e7;
-  --c-soldout: #c84b31; /* 일시 품절 */
-  --c-warm: #c0560f; /* 데움 가능 */
-  --c-cool: #1f8a8c; /* 여름 한정 */
+  --c-grade: #8f5714; /* 등급명·소제목 강조 (5.1:1+) */
+  --c-highlight: rgba(226, 160, 79, 0.32); /* 추천 술 형광펜 */
+  --c-allergy: #8a4f00; /* 요리 알레르기 안내 (5.1:1+) */
+  --c-success: #2c6e58; /* 어드민 판매 상태 (차분한 쑥색, 5.7:1+) */
+  --c-error: #b8322c;
+  --c-error-tint: #f5dfdc;
+  --c-soldout: #b53a24; /* 일시 품절 (5.1:1+) */
+  --c-warm: #a3470a; /* 데움 가능 (5.2:1+) */
+  --c-cool: #186b6e; /* 여름 한정 (5.2:1+) */
 
   /* ── 보조 의미 색 (관리자 페이지 썸네일·뱃지 / 지도 / 요리 뱃지) ── */
-  --c-shochu-accent: #9b6fb0;
-  --c-image-accent: #1f8a5b;
-  --c-image-tint: #e6f3ec;
-  --c-event-accent: #c0392b;
-  --c-event-tint: #f8e7e4;
-  --c-map-accent: #2a6faf;
-  --c-map-land: #e7ddcb;
-  --c-yori-season-bg: #e2f1ee;
-  --c-yori-season-text: #1f7a6e;
-  --c-yori-reco-bg: #fbf1dc;
-  --c-yori-reco-text: #a9761c;
+  --c-shochu-accent: #7e5694;
+  --c-image-accent: #1f734d;
+  --c-image-tint: #dfece5;
+  --c-event-accent: #a63228;
+  --c-event-tint: #f2dfd9;
+  --c-map-accent: #245f96;
+  --c-map-land: #dfd4c0;
+  --c-yori-season-bg: #dcebe7;
+  --c-yori-season-text: #175c53;
+  --c-yori-reco-bg: #efe3c8;
+  --c-yori-reco-text: #7d4e10;
 
   /* ── 4색 스타일 시스템 ── */
   --style-kunshu: #d4618c; /* 화사한 / 薫酒 */
-  --style-kunshu-tint: #fbedf3;
+  --style-kunshu-tint: #f5e6ec;
   --style-soshu: #5dade2; /* 산뜻한 / 爽酒 */
-  --style-soshu-tint: #eaf4fb;
+  --style-soshu-tint: #e3eef5;
   --style-junshu: #e2a04f; /* 든든한 / 醇酒 */
-  --style-junshu-tint: #fbf3e6;
+  --style-junshu-tint: #f2e8d8;
   --style-jukushu: #8b6f47; /* 깊은 / 熟酒 */
-  --style-jukushu-tint: #f1ece4;
+  --style-jukushu-tint: #ebe3d6;
 
   /* 뱃지 색 */
-  --badge-new: #d63031;
-  --badge-reco: #f39c12;
-  --badge-season: #8b6f47;
+  --badge-new: #b53a24;
+  --badge-reco: #8f5714;
+  --badge-season: #6e573a;
 
-  /* ── 글자 크기 6단계 ── */
-  --fs-xs: 11px;
-  --fs-sm: 12.5px;
+  /* ── 글자 크기 6단계 (태블릿 팔 길이 가독성 보정) ── */
+  --fs-xs: 12px;
+  --fs-sm: 13.5px;
   --fs-md: 14px;
   --fs-lg: 16px;
   --fs-xl: 20px;
